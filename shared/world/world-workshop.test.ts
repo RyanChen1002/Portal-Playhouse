@@ -81,7 +81,7 @@ describe('Power-Up Workshop in the world', () => {
     const tw = makeWorld();
     admit(tw, 1);
     const snap = only(tw.messagesFor(conn(1)), 'world.snapshot')[0]!.payload;
-    expect(snap.board.map((b) => b.id)).toEqual(['portal', 'workshop', 'cafe', 'rescue']);
+    expect(snap.board.map((b) => b.id)).toEqual(['portal', 'workshop', 'cafe', 'rescue', 'train']);
     const workshop = snap.board[1]!;
     expect(workshop).toMatchObject({ name: 'Power-Up Workshop', gameType: 'power-up-workshop', status: 'waiting' });
   });

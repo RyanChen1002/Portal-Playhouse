@@ -3,6 +3,7 @@ import { PLAYHOUSE_CAFE } from './games/playhouse-cafe';
 import { PORTAL_PARTNERS } from './games/portal-partners';
 import { POWER_UP_WORKSHOP } from './games/power-up-workshop';
 import { ROOM_RESCUE } from './games/room-rescue';
+import { TINY_TRAIN_TEAM } from './games/tiny-train-team';
 import type { GameModule } from './games/types';
 
 /** A game room: where it is in the courtyard and which game it runs (name and gameType come from `game`). */
@@ -81,6 +82,16 @@ export const RESCUE_ROOM: GameRoomConfig = {
   joinRadius: 3.2,
 };
 
+// Tiny Train Team room: the last remaining slot on the courtyard ring
+export const TRAIN_ROOM: GameRoomConfig = {
+  id: 'train',
+  game: TINY_TRAIN_TEAM,
+  minPlayers: 2,
+  maxPlayers: 2,
+  entrance: { x: 8.49, y: 0, z: -6.17 },
+  joinRadius: 3.2,
+};
+
 // Movement budget
 export const BUDGET_REFILL_FACTOR = 1.25;
 export const BUDGET_SLACK = 0.5;
@@ -93,5 +104,5 @@ export const DEFAULT_WORLD_CONFIG: WorldConfig = {
   worldLimit: WORLD_LIMIT,
   graceMs: GRACE_MS,
   idleMs: IDLE_MS,
-  rooms: [PORTAL_ROOM, WORKSHOP_ROOM, CAFE_ROOM, RESCUE_ROOM],
+  rooms: [PORTAL_ROOM, WORKSHOP_ROOM, CAFE_ROOM, RESCUE_ROOM, TRAIN_ROOM],
 };

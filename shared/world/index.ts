@@ -5,5 +5,6 @@ export * from './games/portal-partners';
 export * from './games/power-up-workshop';
 export * from './games/playhouse-cafe';
 export * from './games/room-rescue';
+export * from './games/tiny-train-team';
 export * from './games/index';
 export * from './world';

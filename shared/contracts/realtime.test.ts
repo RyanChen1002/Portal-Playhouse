@@ -6,6 +6,7 @@ import {
   PLAYHOUSE_CAFE_TARGETS,
   POWER_UP_WORKSHOP_TARGETS,
   ROOM_RESCUE_TARGETS,
+  TINY_TRAIN_TEAM_TARGETS,
   type ClientMessage,
 } from './realtime';
 
@@ -83,8 +84,17 @@ describe('parseClientMessage', () => {
     }
   });
 
+  it('accepts every Tiny Train Team target', () => {
+    for (const target of TINY_TRAIN_TEAM_TARGETS) {
+      const r = parseClientMessage(
+        JSON.stringify({ type: 'game.interact', requestId: 'a', payload: { sessionId: 's', actionId: 'x', target } }),
+      );
+      expect(r.error).toBeNull();
+    }
+  });
+
   it('lists the game types', () => {
-    expect(GAME_TYPES).toEqual(['portal-partners', 'power-up-workshop', 'playhouse-cafe', 'room-rescue']);
+    expect(GAME_TYPES).toEqual(['portal-partners', 'power-up-workshop', 'playhouse-cafe', 'room-rescue', 'tiny-train-team']);
   });
 
   it('rejects targets outside the target rule', () => {

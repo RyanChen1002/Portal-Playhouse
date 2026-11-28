@@ -1,8 +1,8 @@
 import type { AvatarId, ErrorCode, Result } from './types';
 
 export type Vec3 = { x: number; y: number; z: number };
-export type RoomId = string; // 'lobby' | 'portal' | 'workshop' | 'cafe' | 'rescue' in this release
-export const GAME_TYPES = ['portal-partners', 'power-up-workshop', 'playhouse-cafe', 'room-rescue'] as const;
+export type RoomId = string; // 'lobby' | 'portal' | 'workshop' | 'cafe' | 'rescue' | 'train' in this release
+export const GAME_TYPES = ['portal-partners', 'power-up-workshop', 'playhouse-cafe', 'room-rescue', 'tiny-train-team'] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 /** Interaction targets are opaque ids; each game module decides which ones it accepts. */
 export const TARGET_PATTERN = /^[A-Za-z0-9-]{1,32}$/;
@@ -98,12 +98,27 @@ export interface RoomRescueState extends GameStateBase {
   sofa: RescueSofa;
   feedback: string; // shared text about the latest accepted action; '' at start
 }
+export type TinyTrainTeamTarget =
+  | 'rail-0' | 'rail-1' | 'rail-2' | 'rail-3' | 'rail-4' | 'rail-5'
+  | 'supply' | 'rotate-track';
+export const TINY_TRAIN_TEAM_TARGETS: readonly TinyTrainTeamTarget[] = [
+  'rail-0', 'rail-1', 'rail-2', 'rail-3', 'rail-4', 'rail-5',
+  'supply', 'rotate-track',
+];
+export interface TinyTrainTeamState extends GameStateBase {
+  railsPlaced: boolean[]; // 6, by route segment
+  players: { id: string; rail: 'horizontal' | 'vertical' | null }[]; // join order; null = empty hands
+  trainStep: number; // 0..6: the next segment the train must pass
+  mistakes: number; // wrong-orientation attempts
+  feedback: string; // shared text about the latest accepted action; '' at start
+}
 /** Each game's `game.state` fields; every `GAME_TYPES` entry must have one. */
 export interface GameStateByType {
   'portal-partners': PortalPartnersState;
   'power-up-workshop': PowerUpWorkshopState;
   'playhouse-cafe': PlayhouseCafeState;
   'room-rescue': RoomRescueState;
+  'tiny-train-team': TinyTrainTeamState;
 }
 export type GameStatePayload = {
   [G in GameType]: { sessionId: string; revision: number; gameType: G; state: GameStateByType[G] };
