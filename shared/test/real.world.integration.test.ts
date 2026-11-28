@@ -354,7 +354,7 @@ describe('real runtime: Cafe, Rescue and Train', () => {
             [cb, winsBefore[1]!],
           ] as const) {
             const row = (await results(rc.client)).find((r) => r.sessionId === sid);
-            expect(row).toMatchObject({ gameType, outcome: 'loss', score: 0 });
+            expect(row).toMatchObject({ gameType, outcome: 'loss', score: 0, cancelReason: null });
             expect(await winsTotal(rc.client)).toBe(was);
           }
         } finally {

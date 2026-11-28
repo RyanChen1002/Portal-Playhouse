@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { GameStatePayload, RoomRescueState, RoomRescueTarget, ServerMessage, Vec3 } from '../contracts';
 import { RESCUE_ROOM } from './config';
-import { FOLLOW_OFFSET, ITEM_POINTS, SPOT_POINTS } from './games/room-rescue';
+import { FOLLOW_OFFSET, ITEM_POINTS, RESCUE_SPAWNS, SPOT_POINTS } from './games/room-rescue';
 import { admit, conn, interact, lastReply, makeWorld, move, only, startGame, walk, type TestWorld } from './test-helpers';
 
 const v = (x: number, z: number): Vec3 => ({ x, y: 0, z });
-const SPAWNS: [Vec3, Vec3] = [v(-3, 6), v(-5, 6)];
 const LIFT_AT = v(-3, 0); // 2 from the sofa; the horizontal sofa fits here
 
 function rescueStates(msgs: ServerMessage[]): RoomRescueState[] {
@@ -35,7 +34,7 @@ function startRescue(): Round {
     sid,
     state: rescue,
     start: Date.parse(rescue.startedAt),
-    pos: [{ ...SPAWNS[0] }, { ...SPAWNS[1] }],
+    pos: [{ ...RESCUE_SPAWNS[0] }, { ...RESCUE_SPAWNS[1] }],
     errors,
     nextAction: 0,
   };

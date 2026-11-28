@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GameStatePayload, ServerMessage, TinyTrainTeamState, Vec3 } from '../contracts';
 import { TRAIN_ROOM } from './config';
-import { FIRST_ARRIVAL_MS, RAIL_POINTS, SEGMENT_MS, SUPPLY_POINT } from './games/tiny-train-team';
+import { FIRST_ARRIVAL_MS, RAIL_POINTS, SEGMENT_MS, SUPPLY_POINT, TRAIN_SPAWNS } from './games/tiny-train-team';
 import {
   admit,
   boards,
@@ -15,10 +15,6 @@ import {
   type TestWorld,
 } from './test-helpers';
 
-const SPAWNS: [Vec3, Vec3] = [
-  { x: -3, y: 0, z: 6 },
-  { x: 0, y: 0, z: 6 },
-];
 const SUPPLY_SPOT: Vec3 = { x: SUPPLY_POINT.x, y: 0, z: SUPPLY_POINT.z - 1.5 };
 const railSpot = (i: number): Vec3 => ({ x: RAIL_POINTS[i]!.x, y: 0, z: 1.5 });
 
@@ -42,7 +38,7 @@ function startTrain(): Round {
   const { tw, sid, state } = startGame(TRAIN_ROOM);
   if (!('railsPlaced' in state)) throw new Error('not a train round');
   const train = state as TinyTrainTeamState;
-  return { tw, sid, state: train, start: Date.parse(train.startedAt), pos: [{ ...SPAWNS[0] }, { ...SPAWNS[1] }], nextAction: 0 };
+  return { tw, sid, state: train, start: Date.parse(train.startedAt), pos: [{ ...TRAIN_SPAWNS[0] }, { ...TRAIN_SPAWNS[1] }], nextAction: 0 };
 }
 
 function goTo(r: Round, n: 1 | 2, to: Vec3): void {
@@ -145,16 +141,19 @@ describe('Tiny Train Team in the world', () => {
     goTo(r, 1, railSpot(0));
     r.tw.clear();
     // No clock advance: the state must come with the action, not the once-a-second refresh.
-    accepted(act(r, 1, 'rail-0'));
-    // act drained player 1's messages; player 2's still hold the state.
-    const states = trainStates(r.tw.messagesFor(conn(2)));
-    expect(states).toHaveLength(1);
-    expect(states[0]).toMatchObject({
-      mistakes: 1,
-      feedback: 'Turn the rail to match the horizontal route.',
-      players: [{ rail: 'vertical' }, { rail: null }],
-      railsPlaced: [false, false, false, false, false, false],
-    });
+    interact(r.tw, 1, r.sid, 'rail-0');
+    const msgs1 = r.tw.messagesFor(conn(1));
+    accepted(msgs1);
+    for (const msgs of [msgs1, r.tw.messagesFor(conn(2))]) {
+      const states = trainStates(msgs);
+      expect(states).toHaveLength(1);
+      expect(states[0]).toMatchObject({
+        mistakes: 1,
+        feedback: 'Turn the rail to match the horizontal route.',
+        players: [{ rail: 'vertical' }, { rail: null }],
+        railsPlaced: [false, false, false, false, false, false],
+      });
+    }
   });
 
   it('a held win at 85 s waits for the partner within the grace', () => {

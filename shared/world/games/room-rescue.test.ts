@@ -517,7 +517,7 @@ describe('Room Rescue module', () => {
       expect(s).toEqual(before);
     });
 
-    it('keeps held items, and does nothing without a carried sofa', () => {
+    it('a disconnect or return without a carried sofa returns {} and keeps the held item', () => {
       const s = fresh();
       ok(press(s, 'a', 'item-0'));
       const before = structuredClone(s);

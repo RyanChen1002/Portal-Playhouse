@@ -235,6 +235,7 @@ describe('Tiny Train Team module', () => {
       place(s, 0);
       place(s, 2);
       expect(tickAt(s, 60_000)).toEqual({ end: 'loss' });
+      expect(s.trainStep).toBe(1);
     });
 
     it('a delayed tick passes several placed segments at once', () => {

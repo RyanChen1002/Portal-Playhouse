@@ -1,5 +1,5 @@
 -- Shared game results tables (game_types, game_results, game_result_participants), runtime
--- functions, winsTotal and get_my_results. Portal Partners is the first game type.
+-- functions, winsTotal and get_my_results. Covers all five game types.
 -- Errors are pinned as sqlstate:message via the test-local pg_temp.err helper.
 begin;
 create extension if not exists pgtap with schema extensions;

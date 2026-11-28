@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GameStatePayload, PlayhouseCafeState, PlayhouseCafeTarget, ServerMessage, Vec3 } from '../contracts';
 import { CAFE_ROOM } from './config';
-import { CAFE_POINTS, PREP_MS } from './games/playhouse-cafe';
+import { CAFE_POINTS, CAFE_SPAWNS, PREP_MS } from './games/playhouse-cafe';
 import {
   admit,
   boards,
@@ -15,10 +15,6 @@ import {
   type TestWorld,
 } from './test-helpers';
 
-const SPAWNS: [Vec3, Vec3] = [
-  { x: -3, y: 0, z: 6 },
-  { x: 0, y: 0, z: 6 },
-];
 
 /** Where a player stands to use a target: 1.8 in front of it, clear of the furniture. */
 function spot(target: PlayhouseCafeTarget): Vec3 {
@@ -47,7 +43,7 @@ function startCafe(count = 2): Round {
   const { tw, sid, state } = startGame(CAFE_ROOM, count);
   if (!('orders' in state)) throw new Error('not a cafe round');
   const cafe = state as PlayhouseCafeState;
-  return { tw, sid, state: cafe, start: Date.parse(cafe.startedAt), pos: [{ ...SPAWNS[0] }, { ...SPAWNS[1] }], nextAction: 0 };
+  return { tw, sid, state: cafe, start: Date.parse(cafe.startedAt), pos: [{ ...CAFE_SPAWNS[0] }, { ...CAFE_SPAWNS[1] }], nextAction: 0 };
 }
 
 /** Walks through the open lane at z = 0, so no path crosses a counter. */

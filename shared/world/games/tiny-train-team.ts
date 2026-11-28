@@ -1,4 +1,4 @@
-import type { GameStateBase, TinyTrainTeamState } from '../../contracts';
+import type { GameStateBase, TinyTrainTeamState, Vec3 } from '../../contracts';
 import { TINY_TRAIN_TEAM_TARGETS } from '../../contracts';
 import type { MoveVerdict } from '../movement';
 import type { Effect, GameModule, InteractOutcome, RoundView } from './types';
@@ -7,6 +7,10 @@ export const TRAIN_ROUND_MS = 120_000;
 export const TRAIN_INTERACT_RADIUS = 1.9;
 /** Rail n's marker (Train §4). */
 export const RAIL_POINTS: readonly { x: number; z: number }[] = [0, 1, 2, 3, 4, 5].map((n) => ({ x: 3 * n - 6, z: 0 }));
+export const TRAIN_SPAWNS: readonly [Vec3, Vec3] = [
+  { x: -3, y: 0, z: 6 },
+  { x: 0, y: 0, z: 6 },
+];
 export const SUPPLY_POINT = { x: -7, z: 6 } as const;
 /** The train reaches segment n at startedAt + FIRST_ARRIVAL_MS + SEGMENT_MS * n. */
 export const FIRST_ARRIVAL_MS = 35_000;
@@ -68,10 +72,7 @@ export const TINY_TRAIN_TEAM: GameModule<TrainState, TrainView> = {
   name: 'Tiny Train Team',
   roundMs: TRAIN_ROUND_MS,
   arena: { halfX: 9.6, halfZ: 7.7, speed: 4 },
-  spawns: [
-    { x: -3, y: 0, z: 6 },
-    { x: 0, y: 0, z: 6 },
-  ],
+  spawns: TRAIN_SPAWNS,
   scoreMax: 6,
   targets: TINY_TRAIN_TEAM_TARGETS,
   correctionReasons: [],
