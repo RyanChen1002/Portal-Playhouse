@@ -77,11 +77,11 @@ function use(r: Round, n: 1 | 2, target: string): ServerMessage[] {
 }
 
 describe('Power-Up Workshop in the world', () => {
-  it('the default board lists portal then workshop', () => {
+  it('the default board lists the rooms in order', () => {
     const tw = makeWorld();
     admit(tw, 1);
     const snap = only(tw.messagesFor(conn(1)), 'world.snapshot')[0]!.payload;
-    expect(snap.board.map((b) => b.id)).toEqual(['portal', 'workshop']);
+    expect(snap.board.map((b) => b.id)).toEqual(['portal', 'workshop', 'cafe']);
     const workshop = snap.board[1]!;
     expect(workshop).toMatchObject({ name: 'Power-Up Workshop', gameType: 'power-up-workshop', status: 'waiting' });
   });

@@ -1,8 +1,8 @@
 import type { AvatarId, ErrorCode, Result } from './types';
 
 export type Vec3 = { x: number; y: number; z: number };
-export type RoomId = string; // 'lobby' | 'portal' | 'workshop' in this release
-export const GAME_TYPES = ['portal-partners', 'power-up-workshop'] as const;
+export type RoomId = string; // 'lobby' | 'portal' | 'workshop' | 'cafe' in this release
+export const GAME_TYPES = ['portal-partners', 'power-up-workshop', 'playhouse-cafe'] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 /** Interaction targets are opaque ids; each game module decides which ones it accepts. */
 export const TARGET_PATTERN = /^[A-Za-z0-9-]{1,32}$/;
@@ -66,13 +66,29 @@ export interface PowerUpWorkshopState extends GameStateBase {
   mistakes: number;
   feedback: string; // shared text about the latest accepted action; '' at start
 }
-/** One member per game; each game adds its own. */
-export type GameStatePayload =
-  | { sessionId: string; revision: number; gameType: 'portal-partners'; state: PortalPartnersState }
-  | { sessionId: string; revision: number; gameType: 'power-up-workshop'; state: PowerUpWorkshopState };
-export type SessionSnapshot =
-  | ({ sessionId: string; gameType: 'portal-partners' } & PortalPartnersState)
-  | ({ sessionId: string; gameType: 'power-up-workshop' } & PowerUpWorkshopState);
+export type PlayhouseCafeTarget = 'salad' | 'soup' | 'board' | 'stove' | 'serve' | 'bin';
+export const PLAYHOUSE_CAFE_TARGETS: readonly PlayhouseCafeTarget[] = ['salad', 'soup', 'board', 'stove', 'serve', 'bin'];
+export type Dish = 'salad' | 'soup';
+export type CafeItem = 'raw-salad' | 'raw-soup' | 'salad' | 'soup';
+export interface PlayhouseCafeState extends GameStateBase {
+  orders: Dish[]; // ['salad', 'soup', 'salad', 'soup']
+  completedOrders: number; // 0..4; orders[completedOrders] is the current order
+  players: { id: string; held: CafeItem | null; served: number }[]; // join order
+  preparation: { dish: Dish; playerId: string; remainingMs: number } | null;
+  requiredOrderPlayerId: string | null; // set only while the final order is reserved
+  mistakes: number;
+  feedback: string; // shared text about the latest accepted action; '' at start
+}
+/** Each game's `game.state` fields; every `GAME_TYPES` entry must have one. */
+export interface GameStateByType {
+  'portal-partners': PortalPartnersState;
+  'power-up-workshop': PowerUpWorkshopState;
+  'playhouse-cafe': PlayhouseCafeState;
+}
+export type GameStatePayload = {
+  [G in GameType]: { sessionId: string; revision: number; gameType: G; state: GameStateByType[G] };
+}[GameType];
+export type SessionSnapshot = { [G in GameType]: { sessionId: string; gameType: G } & GameStateByType[G] }[GameType];
 export interface GameFinished {
   sessionId: string;
   outcome: Outcome;

@@ -1,4 +1,5 @@
 import type { RoomId, Vec3 } from '../contracts';
+import { PLAYHOUSE_CAFE } from './games/playhouse-cafe';
 import { PORTAL_PARTNERS } from './games/portal-partners';
 import { POWER_UP_WORKSHOP } from './games/power-up-workshop';
 import type { GameModule } from './games/types';
@@ -59,6 +60,16 @@ export const WORKSHOP_ROOM: GameRoomConfig = {
   joinRadius: 3.2,
 };
 
+// Playhouse Cafe room: a remaining slot on the courtyard ring
+export const CAFE_ROOM: GameRoomConfig = {
+  id: 'cafe',
+  game: PLAYHOUSE_CAFE,
+  minPlayers: 2,
+  maxPlayers: 2,
+  entrance: { x: -3.24, y: 0, z: 9.99 },
+  joinRadius: 3.2,
+};
+
 // Movement budget
 export const BUDGET_REFILL_FACTOR = 1.25;
 export const BUDGET_SLACK = 0.5;
@@ -71,5 +82,5 @@ export const DEFAULT_WORLD_CONFIG: WorldConfig = {
   worldLimit: WORLD_LIMIT,
   graceMs: GRACE_MS,
   idleMs: IDLE_MS,
-  rooms: [PORTAL_ROOM, WORKSHOP_ROOM],
+  rooms: [PORTAL_ROOM, WORKSHOP_ROOM, CAFE_ROOM],
 };
