@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(80);
+select plan(86);
 
 create function pg_temp.err(sql text)
 returns text
@@ -242,7 +242,8 @@ select is(pg_temp.err($$select * from private.game_results$$), '42501:permission
 -- ---------------------------------------------------------------------------
 reset role;
 select is((select jsonb_object_agg(game_type, score_max) from private.game_types),
-  '{"portal-partners": 2, "power-up-workshop": 6}'::jsonb, 'game_types has exactly portal-partners 2 and power-up-workshop 6');
+  '{"portal-partners": 2, "power-up-workshop": 6, "playhouse-cafe": 4, "room-rescue": 5, "tiny-train-team": 6}'::jsonb,
+  'game_types has exactly the five game types with their score maxima');
 set local role service_role;
 
 select ok(public.record_game_result('power-up-workshop', '00000000-0000-0000-0000-00000000f001',
@@ -253,6 +254,30 @@ select is(pg_temp.err($$select public.record_game_result('power-up-workshop', '0
   array['00000000-0000-0000-0000-0000000000e3', '00000000-0000-0000-0000-0000000000e4']::uuid[],
   'win', null, 7, '2026-11-19T10:00:00Z', '2026-11-19T10:01:00Z')$$),
   'PT400:VALIDATION_ERROR', 'a power-up-workshop score of 7 is rejected');
+select ok(public.record_game_result('playhouse-cafe', '00000000-0000-0000-0000-00000000f101',
+  array['00000000-0000-0000-0000-0000000000e3', '00000000-0000-0000-0000-0000000000e4']::uuid[],
+  'win', null, 4, '2026-11-19T10:00:00Z', '2026-11-19T10:01:00Z') ? 'resultId',
+  'a playhouse-cafe win with score 4 saves');
+select is(pg_temp.err($$select public.record_game_result('playhouse-cafe', '00000000-0000-0000-0000-00000000f102',
+  array['00000000-0000-0000-0000-0000000000e3', '00000000-0000-0000-0000-0000000000e4']::uuid[],
+  'win', null, 5, '2026-11-19T10:00:00Z', '2026-11-19T10:01:00Z')$$),
+  'PT400:VALIDATION_ERROR', 'a playhouse-cafe score of 5 is rejected');
+select ok(public.record_game_result('room-rescue', '00000000-0000-0000-0000-00000000f111',
+  array['00000000-0000-0000-0000-0000000000e3', '00000000-0000-0000-0000-0000000000e4']::uuid[],
+  'win', null, 5, '2026-11-19T10:00:00Z', '2026-11-19T10:01:00Z') ? 'resultId',
+  'a room-rescue win with score 5 saves');
+select is(pg_temp.err($$select public.record_game_result('room-rescue', '00000000-0000-0000-0000-00000000f112',
+  array['00000000-0000-0000-0000-0000000000e3', '00000000-0000-0000-0000-0000000000e4']::uuid[],
+  'win', null, 6, '2026-11-19T10:00:00Z', '2026-11-19T10:01:00Z')$$),
+  'PT400:VALIDATION_ERROR', 'a room-rescue score of 6 is rejected');
+select ok(public.record_game_result('tiny-train-team', '00000000-0000-0000-0000-00000000f121',
+  array['00000000-0000-0000-0000-0000000000e3', '00000000-0000-0000-0000-0000000000e4']::uuid[],
+  'win', null, 6, '2026-11-19T10:00:00Z', '2026-11-19T10:01:00Z') ? 'resultId',
+  'a tiny-train-team win with score 6 saves');
+select is(pg_temp.err($$select public.record_game_result('tiny-train-team', '00000000-0000-0000-0000-00000000f122',
+  array['00000000-0000-0000-0000-0000000000e3', '00000000-0000-0000-0000-0000000000e4']::uuid[],
+  'win', null, 7, '2026-11-19T10:00:00Z', '2026-11-19T10:01:00Z')$$),
+  'PT400:VALIDATION_ERROR', 'a tiny-train-team score of 7 is rejected');
 select ok(public.record_game_result('portal-partners', '00000000-0000-0000-0000-00000000f003',
   array['00000000-0000-0000-0000-0000000000e3', '00000000-0000-0000-0000-0000000000e4']::uuid[],
   'cancelled', 'error', 0, '2026-11-19T11:00:00Z', '2026-11-19T11:01:00Z') ? 'resultId',
