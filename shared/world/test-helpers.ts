@@ -138,9 +138,14 @@ export function setup(count: number, joiners: number[] = [], config?: WorldConfi
 /**
  * Admits players 1..count, walks 1 and 2 from the courtyard spawn to `room.entrance`, joins and
  * readies them in the default world; returns the first `game.state` and clears the outbox.
+ * `onModuleError` collects the world's module-error reports.
  */
-export function startGame(room: GameRoomConfig, count = 2): { tw: TestWorld; sid: string; state: object } {
-  const tw = makeWorld();
+export function startGame(
+  room: GameRoomConfig,
+  count = 2,
+  onModuleError?: (message: string) => void,
+): { tw: TestWorld; sid: string; state: object } {
+  const tw = makeWorld(undefined, onModuleError);
   admitAll(tw, count);
   for (const n of [1, 2]) {
     walk(tw, n, LOBBY_SPAWN, room.entrance);

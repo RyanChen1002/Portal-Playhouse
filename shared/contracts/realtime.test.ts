@@ -5,6 +5,7 @@ import {
   parseClientMessage,
   PLAYHOUSE_CAFE_TARGETS,
   POWER_UP_WORKSHOP_TARGETS,
+  ROOM_RESCUE_TARGETS,
   type ClientMessage,
 } from './realtime';
 
@@ -73,8 +74,17 @@ describe('parseClientMessage', () => {
     }
   });
 
+  it('accepts every Room Rescue target', () => {
+    for (const target of ROOM_RESCUE_TARGETS) {
+      const r = parseClientMessage(
+        JSON.stringify({ type: 'game.interact', requestId: 'a', payload: { sessionId: 's', actionId: 'x', target } }),
+      );
+      expect(r.error).toBeNull();
+    }
+  });
+
   it('lists the game types', () => {
-    expect(GAME_TYPES).toEqual(['portal-partners', 'power-up-workshop', 'playhouse-cafe']);
+    expect(GAME_TYPES).toEqual(['portal-partners', 'power-up-workshop', 'playhouse-cafe', 'room-rescue']);
   });
 
   it('rejects targets outside the target rule', () => {

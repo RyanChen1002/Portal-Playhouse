@@ -1,8 +1,8 @@
 import type { AvatarId, ErrorCode, Result } from './types';
 
 export type Vec3 = { x: number; y: number; z: number };
-export type RoomId = string; // 'lobby' | 'portal' | 'workshop' | 'cafe' in this release
-export const GAME_TYPES = ['portal-partners', 'power-up-workshop', 'playhouse-cafe'] as const;
+export type RoomId = string; // 'lobby' | 'portal' | 'workshop' | 'cafe' | 'rescue' in this release
+export const GAME_TYPES = ['portal-partners', 'power-up-workshop', 'playhouse-cafe', 'room-rescue'] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 /** Interaction targets are opaque ids; each game module decides which ones it accepts. */
 export const TARGET_PATTERN = /^[A-Za-z0-9-]{1,32}$/;
@@ -10,7 +10,7 @@ export type PortalPartnersTarget = 'lever' | 'crystal-a' | 'crystal-b' | 'exit';
 export type Outcome = 'win' | 'loss' | 'cancelled';
 export type CancelReason = 'left' | 'disconnected' | 'error';
 export type PersistenceStatus = 'pending' | 'saved' | 'failed';
-export type CorrectionReason = 'rejected' | 'bridgeClosed';
+export type CorrectionReason = 'rejected' | 'bridgeClosed' | 'sofaCarry';
 
 export interface PlayerCard {
   id: string;
@@ -79,11 +79,31 @@ export interface PlayhouseCafeState extends GameStateBase {
   mistakes: number;
   feedback: string; // shared text about the latest accepted action; '' at start
 }
+export type RoomRescueTarget =
+  | 'item-0' | 'item-1' | 'item-2' | 'item-3'
+  | 'spot-0' | 'spot-1' | 'spot-2' | 'spot-3'
+  | 'sofa' | 'rotate-sofa' | 'sofa-spot';
+export const ROOM_RESCUE_TARGETS: readonly RoomRescueTarget[] = [
+  'item-0', 'item-1', 'item-2', 'item-3',
+  'spot-0', 'spot-1', 'spot-2', 'spot-3',
+  'sofa', 'rotate-sofa', 'sofa-spot',
+];
+export type RescueSofa =
+  | { status: 'atSource' }
+  | { status: 'carried'; leaderId: string; vertical: boolean }
+  | { status: 'placed' };
+export interface RoomRescueState extends GameStateBase {
+  itemsPlaced: boolean[]; // 4, by item number
+  players: { id: string; held: number | null }[]; // join order; held is an item number
+  sofa: RescueSofa;
+  feedback: string; // shared text about the latest accepted action; '' at start
+}
 /** Each game's `game.state` fields; every `GAME_TYPES` entry must have one. */
 export interface GameStateByType {
   'portal-partners': PortalPartnersState;
   'power-up-workshop': PowerUpWorkshopState;
   'playhouse-cafe': PlayhouseCafeState;
+  'room-rescue': RoomRescueState;
 }
 export type GameStatePayload = {
   [G in GameType]: { sessionId: string; revision: number; gameType: G; state: GameStateByType[G] };
