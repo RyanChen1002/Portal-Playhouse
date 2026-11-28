@@ -1,8 +1,8 @@
 # Portal Playhouse — Initial Component Contract
 
-**Version:** 0.14
+**Version:** 0.15
 
-**Date:** 11/27/2026
+**Date:** 11/28/2026
 
 **Project option:** A — Contract-first build with midpoint swap
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.15 | 11/28/2026 | Playhouse Cafe, Room Rescue and Tiny Train Team server side, built to the [five-game design](specs/five-game-design.md) v0.4: `playhouse-cafe`, `room-rescue` and `tiny-train-team` join the game types, and `player.corrected.reason` gains `sofaCarry` (§3, §5); room IDs `cafe`, `rescue` and `train`, with each game's targets and state pointed to its design (§5); all five games require exactly two players and keep running and cancel on expiry (§6); the intro and §9 no longer list an open game interface. **These contract changes need Ryan's approval in the pull request.** |
 | 0.14 | 11/27/2026 | Shared rules from the [five-game design](specs/five-game-design.md#shared-rules) v0.3: every `game.state` gains `winHeldAt` (§5). No round is won while a player is disconnected; the win is held until both are back (§6, disconnects). A Power-Up Workshop wrong cable is an accepted mistake, and its state gains `feedback` (§5). **These contract changes need Ryan's approval in the pull request.** |
 | 0.13 | 11/24/2026 | Power-Up Workshop ([design](specs/2026-11-24-power-up-workshop-design.md) §4–§6): `power-up-workshop` joins the game types and `Result.cancelReason` gains `error` (§3); the Power-Up Workshop state and targets are added by pointing to the design (§5); §7 notes that `error` cancels are saved and never a win; §6 and the intro name Power-Up Workshop as defined and Playhouse Cafe, Room Rescue and Tiny Train Team as still open. **These contract changes need Ryan's approval in the pull request.** |
 | 0.12 | 11/23/2026 | After the final review: in a game room, an unknown `game.interact` target gets `VALIDATION_ERROR` (outside a game room the reply stays `NOT_IN_GAME`) (§5); the §7 Details link now points to the framework design §7. Earlier the same day (0.11): Ryan approved the [game framework design](specs/2026-11-23-game-framework-design.md): `gameType` is a game type from a list on `RoomSummary` and `Result`, replacing "Game types (open)" (§3); `game.interact` targets are checked by the server against the room's game, `game.state` and `room.snapshot.session` carry `gameType`, and `player.corrected.reason` may be game-declared (§5); one shared results table keyed by game type replaces one table per game (§7); removed the result schemas from the §9 open decisions. Earlier the same day (0.10): frontend approach confirmed by Ryan: static ES modules, with esbuild bundling the shared client; no frontend framework (§1, §2); removed it from the §9 open decisions. |
@@ -23,7 +24,7 @@
 | 0.2 | 11/08/2026 | Updated notes and PR #2 review clarifications: Supabase Auth/data, Vercel, separate environments, 16-player whole-world limit, 20 avatars, room board/locking, game-specific results and wins |
 | 0.1 | 11/05/2026 | Initial proposed component contract |
 
-The [initial spec](initial-spec.md) defines product behavior and acceptance criteria. This contract defines component responsibilities and proposed interfaces. Portal Partners' interface is defined below ([runtime design](specs/2026-11-17-runtime-transport-design.md)), as is Power-Up Workshop's (§5 and its [design](specs/2026-11-24-power-up-workshop-design.md)); interfaces for the other three games (Playhouse Cafe, Room Rescue, Tiny Train Team) are **open** until their designs are approved. **Proposed** marks items not yet agreed; the change history records when each part was added. Wire-level details beyond §5 are left to the builder, so this is an initial contract, not yet a frozen implementation interface.
+The [initial spec](initial-spec.md) defines product behavior and acceptance criteria. This contract defines component responsibilities and proposed interfaces. Portal Partners' interface is defined below ([runtime design](specs/2026-11-17-runtime-transport-design.md)), as is Power-Up Workshop's (§5 and its [design](specs/2026-11-24-power-up-workshop-design.md)), and Playhouse Cafe's, Room Rescue's and Tiny Train Team's (§5 and the [five-game design](specs/five-game-design.md)); no game interface is open. **Proposed** marks items not yet agreed; the change history records when each part was added. Wire-level details beyond §5 are left to the builder, so this is an initial contract, not yet a frozen implementation interface.
 
 ## 1. Ownership and Environments
 
@@ -59,7 +60,7 @@ Unless typed otherwise, identity/name/game fields above are strings. Propose sta
 
 **Display names:** trim leading and trailing whitespace and collapse internal runs to one space. The stored and returned name is that normalized form. It must be 1–24 Unicode code points, with no control or invisible/formatting characters. Names are **unique, compared case-insensitively**, and players may change them later, including changing only the case of their own name. The exact character sets are in the [backend design](specs/2026-11-11-backend-foundation-auth-profiles-design.md) and its plan. `shared/contracts/` exports the rule so the UI can validate before calling.
 
-**Game types:** `RoomSummary.gameType` and `Result.gameType` are a game type from the list: `portal-partners` and `power-up-workshop`, and each other game's design adds its value and what its score means ([framework design](specs/2026-11-23-game-framework-design.md) §8).
+**Game types:** `RoomSummary.gameType` and `Result.gameType` are a game type from the list: `portal-partners`, `power-up-workshop`, `playhouse-cafe`, `room-rescue` and `tiny-train-team`; each game's design says what its score means ([framework design](specs/2026-11-23-game-framework-design.md) §8).
 
 World bounds, axes, score units, and movement cadence require agreement. Board timing is derived from authoritative start time; remaining time applies only to timed games.
 
@@ -122,7 +123,7 @@ WebSocket to the World Durable Object ([runtime design](specs/2026-11-17-runtime
 | Backend -> client | `room.snapshot {roomId, summary, players, session, revision}` | A room snapshot: `summary` is the `RoomSummary` (null for the lobby), `players` the presences, `session` the running round's state with its `sessionId` and `gameType` (or null). Also the `request.accepted` payload of `room.join` and `room.leave` |
 | Backend -> location | `player.joined`, `player.left {playerId, reason, revision}` (`reason`: `moved`, `left`, `disconnected`, or `idle`), `player.updated {playerId, position, rotation, sequence, revision}`, `player.connection {playerId, connected}` | Same location only |
 | Backend -> location | `player.ready {playerId, ready, revision}` | Readiness changes in a waiting room |
-| Backend -> client | `player.corrected {sequence, position, rotation, reason}` | `reason`: `rejected` (a move was refused) or a game-declared reason (Portal Partners: `bridgeClosed`, sent back off a closing bridge). Not an error and does not close the connection |
+| Backend -> client | `player.corrected {sequence, position, rotation, reason}` | `reason`: `rejected` (a move was refused) or a game-declared reason (Portal Partners: `bridgeClosed`, sent back off a closing bridge; Room Rescue: `sofaCarry`, the follower moved to the leader's offset during a sofa carry). Not an error and does not close the connection |
 | Backend -> all admitted | `room.updated {room}` | Board: availability, participants, score, and timing without spectator access |
 | Backend -> participants | `game.state {sessionId, gameType, revision, state}` | Portal Partners state: `bridgeOpen`, `latched`, `crystals`, `startedAt`, `durationSeconds`, `serverTime`, `winHeldAt`. Other games define their own fields (below). `winHeldAt` is the time a win was held (§6, disconnects), otherwise `null` |
 | Backend -> participants | `game.finished {sessionId, outcome, score, persistenceStatus, reason?}` | `outcome`: `win`, `loss`, or `cancelled`; persistence pending/saved/failed. A cancellation reports `pending` first, not `notApplicable` |
@@ -133,7 +134,13 @@ Errors: the existing codes in §4 plus NOT_IN_GAME, INVALID_ACTION, and GAME_NOT
 
 **Power-Up Workshop:** targets `gear-0` to `gear-2`, `socket-0` to `socket-2`, `cable-0` to `cable-2`, and `power-right`; the `game.state` fields and no correction reasons are in the [Power-Up Workshop design](specs/2026-11-24-power-up-workshop-design.md) §4.2 and §5. The room ID is `workshop`. A wrong cable is an accepted mistake, and the state also has `feedback` ([five-game design](specs/five-game-design.md#mistakes-are-accepted-actions)).
 
-**Other games:** each reuses this envelope, room lifecycle, readiness, and `game.finished`/`result.saved` flow. Each game's design defines its targets, its `state` fields (always including `startedAt`, `durationSeconds`, `serverTime` and `winHeldAt`), and its correction reasons, on the framework in the [framework design](specs/2026-11-23-game-framework-design.md).
+**Playhouse Cafe:** targets `salad`, `soup`, `board`, `stove`, `serve` and `bin`; the `game.state` fields (`orders`, `completedOrders`, `players`, `preparation`, `requiredOrderPlayerId`, `mistakes`, `feedback`) and no correction reasons are in the [five-game design](specs/five-game-design.md#playhouse-cafe) §4 and §6. The room ID is `cafe`.
+
+**Room Rescue:** targets `item-0` to `item-3`, `spot-0` to `spot-3`, `sofa`, `rotate-sofa` and `sofa-spot`; the `game.state` fields (`itemsPlaced`, `players`, `sofa`, `feedback`) and the correction reason `sofaCarry` are in the [five-game design](specs/five-game-design.md#room-rescue) §4 and §6. The room ID is `rescue`.
+
+**Tiny Train Team:** targets `rail-0` to `rail-5`, `supply` and `rotate-track`; the `game.state` fields (`railsPlaced`, `players`, `trainStep`, `mistakes`, `feedback`) and no correction reasons are in the [five-game design](specs/five-game-design.md#tiny-train-team) §4 and §6. The room ID is `train`.
+
+Every game's `state` also has `startedAt`, `durationSeconds`, `serverTime` and `winHeldAt`. All of them reuse this envelope, room lifecycle, readiness, and `game.finished`/`result.saved` flow, on the [framework design](specs/2026-11-23-game-framework-design.md).
 
 **Client notes:**
 
@@ -157,12 +164,12 @@ Revisions: one counter per room, increasing on every change to that room's membe
 
 - Start with a maximum of 16 players total across the lobby and all game rooms. The backend enforces world admission atomically and rejects excess admissions with WORLD_FULL. Room transfers, including return to the lobby, preserve the existing world slot. Per-game room limits still apply. Revisit total capacity after performance testing. A player who disconnects unexpectedly keeps their slot, room, position, and facing for a **20-second reconnect grace**; the slot counts toward the 16 during that time. A deliberate `world.leave` frees the slot immediately.
 - Each player has one current location. Failed joins preserve it. Room admission is atomic and enforces the configured maximum; players may join a waiting room before its minimum is reached. The minimum is required to start, not to admit the first player.
-- Portal Partners requires exactly two players; **proposed:** the other four games do too. Start once when both are ready; fixed participants cannot be replaced mid-round.
+- All five games require exactly two players. Start once when both are ready; fixed participants cannot be replaced mid-round.
 - Server configuration has one room per game. Room IDs and entrance positions come from Ryan's courtyard (`frontend/games/rooms.js`).
 - Playing rooms reject new participants with ROOM_LOCKED. Others can see limited board information; in-room spectators are deferred.
 - Proposed lifecycle: waiting -> playing -> finished or cancelled. Replay creates a new session ID and resets readiness. Finished/cancelled rooms return to waiting.
 - Backend validates actions, computes outcomes, and persists results. Rules: Portal Partners in [runtime design](specs/2026-11-17-runtime-transport-design.md) §6; other games in their designs.
-- **Disconnects:** an unexpected disconnect starts the 20-second grace above; reconnecting within it restores the player exactly where they were (same room, position, facing, and running round). Each game declares (a) whether its round pauses or keeps running during the grace and (b) on expiry, whether the round is cancelled or the remaining player may finish. Only "keep running" and "cancel" are built now; "pause" and "finish alone" are deferred ([future features](future-features.md)). Portal Partners and Power-Up Workshop keep running and cancel on expiry ([design](specs/2026-11-24-power-up-workshop-design.md) §4.5); the other games state theirs in their designs; an explicit leave (`room.leave` or `world.leave`) of a playing room cancels the round immediately, with no win. No round is won while a player is disconnected: the win is held, the round clock stops and the game is frozen, and the round ends as a win once both players are connected, or is cancelled at grace expiry or leave ([five-game design](specs/five-game-design.md#held-win)). Explain why and offer return. If the runtime restarts, live state is lost and any round in progress ends with no result.
+- **Disconnects:** an unexpected disconnect starts the 20-second grace above; reconnecting within it restores the player exactly where they were (same room, position, facing, and running round). Each game declares (a) whether its round pauses or keeps running during the grace and (b) on expiry, whether the round is cancelled or the remaining player may finish. Only "keep running" and "cancel" are built now; "pause" and "finish alone" are deferred ([future features](future-features.md)). All five games keep running during the grace and cancel on expiry (Power-Up Workshop: [design](specs/2026-11-24-power-up-workshop-design.md) §4.5; Playhouse Cafe, Room Rescue and Tiny Train Team: [five-game design](specs/five-game-design.md) §7 for each); an explicit leave (`room.leave` or `world.leave`) of a playing room cancels the round immediately, with no win. No round is won while a player is disconnected: the win is held, the round clock stops and the game is frozen, and the round ends as a win once both players are connected, or is cancelled at grace expiry or leave ([five-game design](specs/five-game-design.md#held-win)). Explain why and offer return. If the runtime restarts, live state is lost and any round in progress ends with no result.
 
 ## 7. Results and Wins
 
@@ -188,4 +195,4 @@ Milestones: accounts/profile, two-user lobby/board/rooms, Portal Partners/result
 
 Both partners approve interface changes before building against them. Record versions in change history, newest first, and approval evidence in pull requests. Task branches from dev -> reviewed PR into dev -> separate release PR from dev to main. Humans review and merge. Breaking changes need a coordinated update plan; after 1.0 use major increments for incompatibilities and minor increments for compatible changes.
 
-This draft does not configure deployments, database projects, branch protections, or publish anything. Open decisions: interfaces, rules, and disconnect settings for the three remaining games (Playhouse Cafe, Room Rescue, Tiny Train Team); final timing and retry values (working values are in the design); final production artwork review; controls; performance targets; course dates; and swap additions.
+This draft does not configure deployments, database projects, branch protections, or publish anything. Open decisions: final timing and retry values (working values are in the design); final production artwork review; controls; performance targets; course dates; and swap additions.
