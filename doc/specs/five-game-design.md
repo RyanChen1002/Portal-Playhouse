@@ -6,23 +6,23 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 0.4 | 11/28/2026 | The server side of Playhouse Cafe, Room Rescue and Tiny Train Team is built (status table). Each game's §10 records the decisions the [build plan](../plans/2026-11-28-three-games-backend.md) made where this design was open, and notes found during the build. Game rules unchanged. The component contract is now v0.15. |
+| 0.4 | 11/28/2026 | The server side of Playhouse Cafe, Room Rescue and Tiny Train Team is built (status table). Each game's §10 records the decisions the [build plan](../plans/2026-11-28-three-games-backend.md) made where this design was open, and notes found during the build. The wording now describes the merged state: the rules are agreed rather than drafts or proposals, and only the frontend is pending. Game rules unchanged. The component contract is now v0.15. |
 | 0.3 | 11/27/2026 | Made the build details concrete for final sign-off: the held win, mistakes as accepted actions (including a Workshop change), state types, messages, rooms, contract additions, Rescue collision and leader handover. Earlier the same day (0.2): fixed four tables, clarified Rescue and Train wording, and documented the proposed shared win rule during disconnects. |
 | 0.1 | 11/25/2026 | Created one review document for all five games. Consolidated the three 11/24 drafts and linked the two merged designs. Game rules unchanged. |
 
-Use this page to review the game rules and prepare the remaining Cloudflare implementations. The three drafts below each describe one online level. Review their interaction targets, state, and result handling together before building against them. All games reuse the [shared framework](2026-11-23-game-framework-design.md) and [component contract](../component-contract.md).
+This page holds the online rules for Playhouse Cafe, Room Rescue and Tiny Train Team, and the rules shared by all five games; Portal Partners and Power-Up Workshop link to their own designs. Each game below describes one online level. All games reuse the [shared framework](2026-11-23-game-framework-design.md) and [component contract](../component-contract.md).
 
 | Game | Design | Status |
 | --- | --- | --- |
 | Portal Partners | [Online rules](2026-11-17-runtime-transport-design.md#6-design-portal-partners-on-the-server) | Merged server design |
 | Power-Up Workshop | [Online rules](2026-11-24-power-up-workshop-design.md) | Merged server design |
-| Playhouse Cafe | [Draft rules](#playhouse-cafe) | Server built; frontend and final sign-off pending |
-| Room Rescue | [Draft rules](#room-rescue) | Server built; frontend and final sign-off pending |
-| Tiny Train Team | [Draft rules](#tiny-train-team) | Server built; frontend and final sign-off pending |
+| Playhouse Cafe | [Online rules](#playhouse-cafe) | Merged server design; frontend pending |
+| Room Rescue | [Online rules](#room-rescue) | Merged server design; frontend pending |
+| Tiny Train Team | [Online rules](#tiny-train-team) | Merged server design; frontend pending |
 
 ## Shared rules
 
-Ryan and Adam agreed the first two rules when PR 34 merged. This section states them exactly, for final sign-off. v0.3 is checked against `dev` as of 11/27/2026 (component contract v0.13, with Power-Up Workshop merged).
+Ryan and Adam agreed the first two rules when PR 34 merged. The engine and Power-Up Workshop implement them since PR 36, and Playhouse Cafe, Room Rescue and Tiny Train Team since component contract v0.15.
 
 ### Held win
 
@@ -87,9 +87,9 @@ Contract additions (component contract §3, §5 and §7):
 
 Define the first online Playhouse Cafe round for two players on separate computers. The server owns the order, held items, preparation, score, and outcome. This design adds the Cafe rules to the shared game-module framework; it does not change room admission, readiness, result persistence, or the shared wire envelope.
 
-**Source baseline:** This design targets merged `dev` as checked on 11/24/2026: initial spec v0.9, component contract v0.12, and game framework design v0.3 ([source commit](https://github.com/RyanChen1002/Portal-Playhouse/tree/00250c289ff479c30d65da8dd42f19bc83b9a447)). Review this draft against the current spec and contract before implementation.
+**Source baseline:** This design targets merged `dev` as checked on 11/24/2026: initial spec v0.9, component contract v0.12, and game framework design v0.3 ([source commit](https://github.com/RyanChen1002/Portal-Playhouse/tree/00250c289ff479c30d65da8dd42f19bc83b9a447)). The server side is built against component contract v0.15.
 
-**Confirmed in this conversation**
+**Confirmed decisions**
 
 - Online Cafe launches with one level. The existing five-level practice mode remains local.
 - Both online players must each complete at least one correct order.
@@ -102,7 +102,7 @@ Define the first online Playhouse Cafe round for two players on separate compute
 - A two-player room starts after both players are ready. The game module receives both players in join order.
 - Keep running during the 20-second reconnect grace; cancel on grace expiry or an explicit leave. Cancellations do not award wins.
 
-These are design decisions for review, not authorization to implement. The team working agreement requires partner agreement on shared product scope before implementation.
+Ryan and Adam agreed these rules before the server side was built.
 
 ### 2. Intent and Goals
 
@@ -123,7 +123,7 @@ The round should:
 
 ### 4. Arena and Interactions
 
-Proposal: retain the existing practice arena and interaction layout so the online view can reuse the current Cafe scene.
+The online level keeps the existing practice arena and interaction layout, so the online view can reuse the current Cafe scene.
 
 | Setting | Value |
 | --- | --- |
@@ -259,7 +259,7 @@ The game view is public to both room participants and contains no account secret
 - [Game framework design](2026-11-23-game-framework-design.md), especially §§5-8 (v0.3 on the source baseline).
 - [Local practice rules](../plans/local-playhouse/README.md) and [Cafe rules](../../frontend/games/rules.js), as the Level 1 starting point.
 
-The implementation plan must define the concrete TypeScript state type and test organization within the approved module interface. The frontend plan must show the current order, preparation progress, score, mistakes, and any required final-order player. Confirm the collision layout against the Cafe scene and get Ryan's review of the proposed clear-item station before frontend implementation. This design does not approve changes to the shared component contract; both partners review any contract update before building against it.
+The [build plan](../plans/2026-11-28-three-games-backend.md) defines the server's state types and tests. The frontend plan must show the current order, preparation progress, score, mistakes, and any required final-order player. Confirm the collision layout against the Cafe scene and get Ryan's review of the proposed clear-item station before frontend implementation. This game's contract additions are in component contract v0.15; both partners review any further contract update before building against it.
 - **Check order (build decision).** The design lists each target's conditions but not the order. The build checks them in the order of the [build plan](../plans/2026-11-28-three-games-backend.md#task-2-playhouse-cafe)'s bullets for the game. Every target has a range check, and it comes first.
 - **Furniture check (build decision).** The Cafe's furniture uses the practice rule: a point strictly inside a box blocks. A move path is sampled in steps of at most 0.1.
 - **Final-order safeguard.** The rule "if the other player's preparation is active at that transition, cancel it" cannot occur with two players. The player whose serve reserves the last order is holding the dish, so they own no preparation, and the reserved player's preparation is kept. It is built as a safeguard.
@@ -271,9 +271,9 @@ The implementation plan must define the concrete TypeScript state type and test 
 
 Define the first online Room Rescue round for two players on separate computers. The server owns item placement, sofa state and movement, score, and outcome. This design adds the Rescue rules to the shared game-module framework; it does not change room admission, readiness, result persistence, or the shared wire envelope.
 
-**Source baseline:** This design targets merged `dev` as checked on 11/24/2026: initial spec v0.9, component contract v0.12, and game framework design v0.3 ([source commit](https://github.com/RyanChen1002/Portal-Playhouse/tree/00250c289ff479c30d65da8dd42f19bc83b9a447)). Review this draft against the current spec and contract before implementation.
+**Source baseline:** This design targets merged `dev` as checked on 11/24/2026: initial spec v0.9, component contract v0.12, and game framework design v0.3 ([source commit](https://github.com/RyanChen1002/Portal-Playhouse/tree/00250c289ff479c30d65da8dd42f19bc83b9a447)). The server side is built against component contract v0.15.
 
-**Confirmed in this conversation**
+**Confirmed decisions**
 
 - Online Rescue launches with one level. The existing five-level practice mode remains local.
 - The player who starts the sofa lift leads its movement; the partner follows automatically.
@@ -285,7 +285,7 @@ Define the first online Room Rescue round for two players on separate computers.
 - A two-player room starts after both players are ready. The game module receives both players in join order.
 - Keep running during the 20-second reconnect grace; cancel on grace expiry or an explicit leave. Cancellations do not award wins.
 
-The rules below are design decisions for review, not authorization to implement. The team working agreement requires partner agreement on shared product scope before implementation.
+Ryan and Adam agreed these rules before the server side was built.
 
 ### 2. Intent and Goals
 
@@ -307,7 +307,7 @@ The round should:
 
 ### 4. Arena and Interactions
 
-Proposal: preserve the first practice level's room bounds, spawns, objects, and interaction positions.
+The online level keeps the first practice level's room bounds, spawns, objects, and interaction positions.
 
 | Setting | Value |
 | --- | --- |
@@ -396,7 +396,7 @@ While carrying, the leader's accepted movement is checked against the sofa footp
 ### 7. Disconnects, Replay, and Results
 
 - A disconnected participant's held item and position remain in state during the 20-second grace. The room remains active.
-- If the sofa leader disconnects while the partner is connected, the connected partner becomes leader, and the two players swap positions (two `sofaCarry` overrides). The sofa and its footprint therefore do not move. If the previous leader reconnects, keep the current leader until the sofa is placed to avoid another position shift. This is a proposal to preserve control while the round keeps running.
+- If the sofa leader disconnects while the partner is connected, the connected partner becomes leader, and the two players swap positions (two `sofaCarry` overrides). The sofa and its footprint therefore do not move. If the previous leader reconnects, keep the current leader until the sofa is placed to avoid another position shift. This preserves control while the round keeps running.
 - If the follower disconnects, the leader may keep moving the pair; server overrides continue to position the disconnected follower. A player with a held small item keeps it through grace.
 - Grace expiry or an explicit leave cancels the round with no win. Use the shared cancellation reason and result flow.
 - Replay creates a new session and resets placed items, held items, sofa state, and score.
@@ -428,7 +428,7 @@ While carrying, the leader's accepted movement is checked against the sofa footp
 - [Game framework design](2026-11-23-game-framework-design.md), especially §§5-8 (v0.3 on the source baseline).
 - [Local practice rules](../plans/local-playhouse/README.md) and [Rescue rules](../../frontend/games/rules.js), as the Level 1 starting point.
 
-The implementation plan must define the concrete TypeScript state type, paired movement checks, override handling, and test organization within the approved module interface. The frontend plan must use the authoritative `leaderId`, disable follower movement prediction while carried, and interpolate server corrections. Confirm the sofa footprint against the rendered sofa before implementation. This design does not approve changes to the shared component contract; both partners review any contract update before building against it.
+The [build plan](../plans/2026-11-28-three-games-backend.md) defines the server's state type, paired movement checks, override handling, and tests. The frontend plan must use the authoritative `leaderId`, disable follower movement prediction while carried, and interpolate server corrections. Confirm the sofa footprint against the rendered sofa before implementation. This game's contract additions are in component contract v0.15; both partners review any further contract update before building against it.
 - **Check order (build decision).** The design lists each target's conditions but not the order. The build checks them in the order of the [build plan](../plans/2026-11-28-three-games-backend.md#task-3-room-rescue)'s bullets for the game. Range comes first, except that `rotate-sofa` has no range check and `sofa-spot` checks the sofa leader before range.
 - **Handover on return (build decision).** The handover happens whenever the leader is disconnected and the other player is connected. That covers §7's case (the leader drops while the partner is connected) and one more: both drop and the follower returns first, who then takes the lead. Without it, the returning player could not move. A leader who drops and comes back causes exactly one swap, and none on return.
 - **Lift with a disconnected partner.** A lift is accepted when the partner is within 2.7 units and empty-handed, even if the partner is disconnected (in grace). This design does not forbid it, and the leader can then carry as in §7's follower-disconnect case.
@@ -441,13 +441,13 @@ The implementation plan must define the concrete TypeScript state type, paired m
 
 Define the first online Tiny Train Team round for two players on separate computers. The server owns rail placement, the train's progress, score, and outcome. This design adds the Train rules to the shared game-module framework; it does not change room admission, readiness, result persistence, or the shared wire envelope.
 
-**Source baseline:** This design targets merged `dev` as checked on 11/24/2026: initial spec v0.9, component contract v0.12, and game framework design v0.3 ([source commit](https://github.com/RyanChen1002/Portal-Playhouse/tree/00250c289ff479c30d65da8dd42f19bc83b9a447)). Review this draft against the current spec and contract before implementation.
+**Source baseline:** This design targets merged `dev` as checked on 11/24/2026: initial spec v0.9, component contract v0.12, and game framework design v0.3 ([source commit](https://github.com/RyanChen1002/Portal-Playhouse/tree/00250c289ff479c30d65da8dd42f19bc83b9a447)). The server side is built against component contract v0.15.
 
-**Confirmed in this conversation**
+**Confirmed decisions**
 
 - Online Train launches with one level. The existing five-level practice mode remains local.
 
-**Proposal for online play**
+**Decided for online play**
 
 - Do not require a minimum number of rail placements from each player; either player may complete any part of the route.
 
@@ -458,7 +458,7 @@ Define the first online Tiny Train Team round for two players on separate comput
 - A two-player room starts after both players are ready. The game module receives both players in join order.
 - Keep running during the 20-second reconnect grace; cancel on grace expiry or an explicit leave. Cancellations do not award wins.
 
-The rules below are design decisions for review, not authorization to implement. The team working agreement requires partner agreement on shared product scope before implementation.
+Ryan and Adam agreed these rules before the server side was built.
 
 ### 2. Intent and Goals
 
@@ -474,13 +474,13 @@ The round should:
 
 ### 3. Approaches Considered
 
-1. **Keep the fixed Level 1 route and schedule the train from round time - recommended.** The server checks each connection at its absolute deadline, while clients animate the train between those checkpoints. This preserves current rules and avoids trusting client movement or a per-frame physics simulation.
+1. **Keep the fixed Level 1 route and schedule the train from round time - selected.** The server checks each connection at its absolute deadline, while clients animate the train between those checkpoints. This preserves current rules and avoids trusting client movement or a per-frame physics simulation.
 2. **Allow players to design or switch the route during the round.** This could add variety, but it changes the current fixed-route puzzle and needs route-generation and additional validation rules. It is not part of this online level.
 3. **Make the train a continuously simulated server object.** This could model detailed collisions, but the practice game uses a fixed schedule and only needs the server to validate each segment. Continuous physics adds complexity without changing the outcome.
 
 ### 4. Arena and Interactions
 
-Proposal: preserve the first practice level's room bounds, spawns, route, supply, and station layout.
+The online level keeps the first practice level's room bounds, spawns, route, supply, and station layout.
 
 | Setting | Value |
 | --- | --- |
@@ -514,7 +514,7 @@ The train starts at `(-9, 0)`. The station platform is beside the final route ma
 
 - The round begins with six unplaced rails, both players with empty hands, train position `(-9, 0)`, score 0, and a 25-second preparation window.
 - A player may carry one rail at a time. The supply is reusable; a player with a rail in hand must place it before fetching another.
-- The route markers are all horizontal in this level. Proposal for online play: each player's carried rail has its own orientation, begins horizontal when picked up, and changes by 90 degrees on `rotate-track`. This avoids the shared orientation state used by the one-person practice controller.
+- The route markers are all horizontal in this level. For online play, each player's carried rail has its own orientation, begins horizontal when picked up, and changes by 90 degrees on `rotate-track`. This avoids the shared orientation state used by the one-person practice controller.
 - To place a rail, the interacting player must be within 1.9 units of an unfilled marker, hold a rail, and have the correct orientation. The server places that segment once, clears the player's hands, and adds one point.
 - Attempting a wrong orientation is a gameplay mistake: increment `mistakes`, keep the rail in hand, leave the route and score unchanged, and update shared feedback. Do not treat it as an invalid target or award progress.
 - A rail cannot be placed on an already filled segment or a segment the train has passed. A player without a rail cannot place one. These rejected actions do not change score or unrelated player state.
@@ -561,7 +561,7 @@ Targets: `rail-0` to `rail-5`, `supply`, `rotate-track`. The score (rails placed
 ### 7. Disconnects, Replay, and Results
 
 - An unexpected disconnect leaves the round running during the 20-second grace. The train schedule continues.
-- Proposal: if a disconnected player is holding a rail, return it to the supply and clear their held state on disconnect. This lets the connected partner fetch that rail during grace rather than making it unavailable. A reconnecting player returns at the same position with empty hands.
+- If a disconnected player is holding a rail, return it to the supply and clear their held state on disconnect. This lets the connected partner fetch that rail during grace rather than making it unavailable. A reconnecting player returns at the same position with empty hands.
 - Grace expiry or an explicit leave cancels the round with no win. Use the shared cancellation reason and result flow.
 - Replay creates a new session and resets the six segments, both held rails, train step, mistakes, and score.
 - A completed result records `gameType: tiny-train-team`, outcome, score 0-6, and the shared timestamps/participants. Mistakes are not persisted; no Train-specific result table is added.
@@ -593,6 +593,6 @@ Targets: `rail-0` to `rail-5`, `supply`, `rotate-track`. The score (rails placed
 - [Game framework design](2026-11-23-game-framework-design.md), especially §§5-8 (v0.3 on the source baseline).
 - [Local practice rules](../plans/local-playhouse/README.md) and [Train rules](../../frontend/games/rules.js), as the Level 1 starting point.
 
-The implementation plan must define the concrete TypeScript state type and test organization within the approved module interface. The frontend plan must interpolate the train from server time while showing authoritative train-step and route state. Confirm marker, rail, train, and station geometry against the current scene before implementation. This design does not approve changes to the shared component contract; both partners review any contract update before building against it.
+The [build plan](../plans/2026-11-28-three-games-backend.md) defines the server's state types and tests. The frontend plan must interpolate the train from server time while showing authoritative train-step and route state. Confirm marker, rail, train, and station geometry against the current scene before implementation. This game's contract additions are in component contract v0.15; both partners review any further contract update before building against it.
 - **Check order (build decision).** The design lists each target's conditions but not the order. The build checks them in the order of the [build plan](../plans/2026-11-28-three-games-backend.md#task-4-tiny-train-team)'s bullets for the game. Range comes first, except that `rotate-track` has no range check.
 - **Integration scope (build decision).** A saved time-out loss in the real runtime. The Train win is covered with the test clock, because a real-time win takes about 85 seconds.
