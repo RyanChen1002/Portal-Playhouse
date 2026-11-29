@@ -71,8 +71,12 @@ window.addEventListener('playhouse-online-state',event=>{
  const others=snapshot.self.roomId==='lobby'?snapshot.room.players.filter(p=>p.id!==snapshot.self.playerId&&p.position):[];
  for(const [id,peer]of livePeers)if(!others.some(p=>p.id===id)){scene.remove(peer.mesh);peer.mesh.traverse(o=>o.geometry?.dispose());livePeers.delete(id);}
  for(const p of others){let peer=livePeers.get(p.id);if(!peer){const mesh=character(Number(p.avatarId.slice(-2))-1);mesh.position.set(p.position.x,0,p.position.z);scene.add(mesh);peer={mesh};livePeers.set(p.id,peer);}peer.target=p.position;peer.rotation=p.rotation;}
- document.querySelector('.demo-tag').textContent='Online dev · '+state;
- document.querySelector('.world-top .pill:last-child').textContent=state+' · '+snapshot.room.players.length+' players in this space';
+ const tag=document.querySelector('.demo-tag');
+ const count=document.querySelector('.world-top .pill:last-child');
+ const status='Online dev · '+state;
+ const occupancy=state+' · '+snapshot.room.players.length+' players in this space';
+ if(tag.textContent!==status)tag.textContent=status;
+ if(count.textContent!==occupancy)count.textContent=occupancy;
 });
 window.addEventListener('playhouse-offline',()=>{onlineSnapshot=null;clearPeers();walkers.forEach(p=>p.mesh.visible=true);document.querySelector('.demo-tag').textContent='Local practice · Not saved online';});
 window.addEventListener('playhouse-practice-away',()=>{keys.clear();clearPeers();document.querySelector('.demo-tag').textContent='Local practice · Online world disconnected';});

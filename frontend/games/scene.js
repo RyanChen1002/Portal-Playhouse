@@ -212,6 +212,7 @@ export function createStage(host, s, avatar = 0) {
     );
     scene.add(a);
     a.scale.setScalar(0.82);
+    a.position.set(p.x, 0, p.z);
     return a;
   });
   const selectors = s.players.map((p, i) =>
@@ -483,17 +484,21 @@ export function createStage(host, s, avatar = 0) {
     render(dt, time) {
       if (reduceMotion) time = 0;
       actors.forEach((a, i) => {
-        const p = s.players[i],
-          moved = Math.hypot(a.position.x - p.x, a.position.z - p.z) > 0.01;
+        const p = s.players[i];
         const dx = p.x - a.position.x,
           dz = p.z - a.position.z;
+        const distance = Math.hypot(dx, dz);
+        const moved = distance > 0.01;
+        const smoothPeer = p.id && s.active !== i && p.connected && !s.carrySofa &&
+          a.visible && p.visible && distance < 0.75 && moved;
+        const blend = smoothPeer ? 1 - Math.exp(-dt / 0.025) : 1;
         if (moved) a.rotation.y = Math.atan2(dx, dz);
-        a.position.x = p.x;
-        a.position.z = p.z;
+        a.position.x += dx * blend;
+        a.position.z += dz * blend;
         animateCharacter(a, time, moved);
-        selectors[i].position.set(p.x, 0.04, p.z);
+        selectors[i].position.set(a.position.x, 0.04, a.position.z);
         selectors[i].visible = s.active === i;
-        badges[i].position.set(p.x, 2.35, p.z);
+        badges[i].position.set(a.position.x, 2.35, a.position.z);
         if (carried[i]?.userData.held !== p.held) {
           if (carried[i]) {
             a.remove(carried[i]);
@@ -529,7 +534,7 @@ export function createStage(host, s, avatar = 0) {
       }
       if (sofaMesh) {
         if (s.carrySofa) {
-          const p = s.players[s.active];
+          const p = s.players.find(player => player.id && player.id === s.sofaLeaderId) ?? s.players[s.active];
           sofaMesh.position.set(p.x, 0.35, p.z);
           sofaMesh.rotation.y = (s.rotation * Math.PI) / 2;
         } else if (s.sofaDone) {
@@ -545,7 +550,7 @@ export function createStage(host, s, avatar = 0) {
         railMeshes.forEach((m, i) => (m.visible = s.rails[i]));
         const start = { x: route[0].x - 3, z: route[0].z },
           points = [start, ...route],
-          progress = Math.min(6, Math.max(0, (s.elapsed - 25) / 10)),
+          progress = Math.min(6, s.trainStep === undefined || !s.sessionId ? 6 : s.trainStep + 0.99, Math.max(0, (s.elapsed - 25) / 10)),
           index = Math.min(5, Math.floor(progress)),
           from = points[index],
           to = points[index + 1],

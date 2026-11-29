@@ -24,7 +24,7 @@ const onlineWorkshopSteps=[
  'Stand at left power while your teammate activates right power.'
 ];
 export function supportsOnlineRoom(id, board = []) {
- return id === 'portal' || (id === 'workshop' && board.some(room => room.id === id));
+ return id === 'portal' || (rooms.some(room => room.id === id) && board.some(room => room.id === id));
 }
 export function roomDirectoryEntries(board=[],online=false){
  return rooms.map(room=>{
@@ -37,7 +37,7 @@ export function roomDirectoryEntries(board=[],online=false){
    name:room.name,
    description:room.description,
    steps:livePortal?onlinePortalSteps:liveWorkshop?onlineWorkshopSteps:room.steps,
-   controls:live?'WASD / arrows · Move   E · Interact   Enter · Ready   Esc · Menu':'WASD / arrows · Move   E · Interact   Q · Switch   R · Rotate   Esc · Menu',
+   controls:live?'WASD / arrows · Move   E · Interact   R · Rotate when available   Enter · Ready   Esc · Menu':'WASD / arrows · Move   E · Interact   Q · Switch   R · Rotate   Esc · Menu',
    status:!live?'Local practice':summary?`${summary.status==='playing'?'Playing':'Waiting'} · ${summary.players?.length||0}/2`:'Online · status unavailable',
    players:live?summary?.players?.map(player=>player.displayName).filter(Boolean)||[]:[]
   };

@@ -26,7 +26,11 @@ export function portalView(snapshot, previous = null, reset = false) {
     players.findIndex((p) => p.id === snapshot.self.playerId),
   );
   const prior = previous?.players.find((p) => p.id === snapshot.self.playerId);
-  if (!reset && prior && previous.sessionId === round?.sessionId) {
+  const roomId = snapshot.self.roomId ?? "portal";
+  const sofa = round?.sofa;
+  const followingSofa = sofa?.status === "carried" && sofa.leaderId !== snapshot.self.playerId;
+  if (!reset && !followingSofa && !round?.winHeldAt && prior &&
+      previous.id === roomId && previous.sessionId === round?.sessionId) {
     players[active].x = prior.x;
     players[active].z = prior.z;
   }
@@ -35,8 +39,39 @@ export function portalView(snapshot, previous = null, reset = false) {
     const cable = round?.held?.[index];
     player.held = cable == null ? null : "cable-" + cable;
   });
+  for (const player of players) {
+    const state = round?.players?.find(entry => entry.id === player.id);
+    if (roomId === "cafe") {
+      player.held = state?.held && (state.held.startsWith("raw-") ? state.held : "ready-" + state.held);
+    } else if (roomId === "rescue") {
+      player.held = state?.held == null ? null : "item-" + state.held;
+    } else if (roomId === "train") {
+      player.held = state?.rail ? "track" : null;
+      player.railOrientation = state?.rail;
+    }
+  }
   return {
-    id: workshop ? "workshop" : "portal",
+    id: roomId,
+    feedback: round?.feedback ?? "",
+    winHeldAt: round?.winHeldAt ?? null,
+    followingSofa,
+    ...(roomId === "cafe" && {
+      score: round?.completedOrders ?? 0,
+      orders: round?.orders ?? ["salad", "soup", "salad", "soup"],
+      preparation: round?.preparation,
+      requiredOrderPlayerId: round?.requiredOrderPlayerId,
+    }),
+    ...(roomId === "rescue" && {
+      items: round?.itemsPlaced ?? Array(4).fill(false),
+      carrySofa: sofa?.status === "carried",
+      sofaDone: sofa?.status === "placed",
+      sofaLeaderId: sofa?.leaderId,
+      rotation: sofa?.vertical ? 1 : 0,
+    }),
+    ...(roomId === "train" && {
+      rails: round?.railsPlaced ?? Array(6).fill(false),
+      trainStep: round?.trainStep ?? 0,
+    }),
     ...(workshop && {
       gears: round?.gears ?? [0, 0, 0],
       sockets: round?.sockets ?? [false, false, false],
@@ -49,7 +84,7 @@ export function portalView(snapshot, previous = null, reset = false) {
     elapsed: round
       ? Math.max(
           0,
-          (Date.parse(round.serverTime) - Date.parse(round.startedAt)) / 1000,
+          (Date.parse(round.winHeldAt ?? round.serverTime) - Date.parse(round.startedAt)) / 1000,
         )
       : 0,
     limit: round?.durationSeconds ?? 180,
@@ -58,7 +93,7 @@ export function portalView(snapshot, previous = null, reset = false) {
     authoritativeBridgeOpen: round?.bridgeOpen ?? false,
   };
 }
-export function advancePortal(p, dx, dz, dt, bridge, workshop = false) {
+export function advancePortal(p, dx, dz, dt, bridge, freeArena = false, speed = 4) {
   const next = { ...p },
     length = Math.hypot(dx, dz);
   if (!length) return next;
@@ -69,11 +104,11 @@ export function advancePortal(p, dx, dz, dt, bridge, workshop = false) {
     const candidate = {
       ...next,
       [axis]:
-        next[axis] + (delta / length) * 4 * Math.min(0.1, Math.max(0, dt)),
+        next[axis] + (delta / length) * speed * Math.min(0.1, Math.max(0, dt)),
     };
     if (Math.abs(candidate.x) > 9.6 || Math.abs(candidate.z) > 7.7) continue;
     if (
-      !workshop && Math.abs(candidate.z) < 1.25 &&
+      !freeArena && Math.abs(candidate.z) < 1.25 &&
       (!bridge || Math.abs(candidate.x) > 1.2)
     )
       continue;
@@ -109,7 +144,7 @@ export function historyRow(result, selfId = null) {
     result.gameType === "portal-partners"
       ? "Portal Partners"
       : result.gameType === "power-up-workshop" ? "Power-Up Workshop"
-      : String(result.gameType || "Unknown game");
+      : ({ "playhouse-cafe": "Playhouse Cafe", "room-rescue": "Room Rescue", "tiny-train-team": "Tiny Train Team" }[result.gameType] ?? String(result.gameType || "Unknown game"));
   const outcome = {
     win: "Win",
     loss: "Loss",
