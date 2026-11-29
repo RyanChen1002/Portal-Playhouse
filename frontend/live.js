@@ -16,15 +16,10 @@ import { near } from "./games/rules.js";
 import { targets } from "./games/practice.js";
 
 import { supportsOnlineRoom } from "./games/rooms.js";
+import { onlineConfig } from "./online-config.js";
 const workshopGuide = "Match the gear targets, connect the cables to the labeled sockets, then have one teammate stand on left power while the other activates right power.";
 
-// Dev only. Public browser credentials; never put a service/secret key here.
-const config = {
-  url: "https://cszopjtqhjkvgioebmha.supabase.co",
-  publishableKey: "sb_publishable_WKP5UWyKTsnJI2HWFf68CQ_E7euuZBo",
-  runtimeUrl: "wss://portal-runtime-dev.levon-adam.workers.dev/connect",
-  storageKey: "portal-playhouse-dev-auth",
-};
+const config = onlineConfig(location.hostname);
 const $ = (s) => document.querySelector(s);
 let client,
   connection,
@@ -91,18 +86,18 @@ function applyProfile(p) {
 function modeLabels() {
   const label = $(".topbar > span");
   const text = [...label.childNodes].find((node) => node.nodeType === 3);
-  if (text) text.textContent = online ? " ONLINE DEV " : " PRACTICE MODE ";
+  if (text) text.textContent = online ? " ONLINE PLAY " : " PRACTICE MODE ";
   $(".page-footer > span:last-child").textContent = online
     ? "Online play · Practice also available"
     : "Five local practice games";
   $(".player-card small").textContent = online
-    ? "Development account"
+    ? "Online account"
     : "Practice player";
   $("#profile .profile-preview .pill").textContent = online
-    ? "Saved development profile"
+    ? "Saved online profile"
     : "Practice profile";
   $("#profile-form > p:last-child").textContent = online
-    ? "Your display name and avatar are saved to your development account."
+    ? "Your display name and avatar are saved to your online account."
     : "Practice changes reset when you reload.";
   $("#name-help").textContent = online
     ? "Choose a unique display name with 1–24 characters."
