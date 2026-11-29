@@ -1,11 +1,12 @@
 # Cloudflare Hosted Setup Checklist
 
-**Version:** 0.3
+**Version:** 0.4
 
 ## Change History
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.4 | 11/28/2026 | Production: filled in the `env.production` vars in `runtime/wrangler.jsonc` and marked that step done, along with the production migration step (see the [Supabase checklist](supabase-hosted-setup.md)). Not yet deployed. |
 | 0.3 | 11/21/2026 | Replaced the deferred load-check note with the Load check section: local and hosted-dev runs of `scripts/load-check.ts`, reading the dashboard, and recording results; recorded a 5-second local quick check. After review: hosted mode accepts only the dev hosts from `runtime/wrangler.jsonc`, a first run uses 17 auth calls, and other players in the lobby produce a warning (`RATE_LIMITED` added to "If it fails"). Then, at Adam's request: connections that close during a run are reported with their reasons (and named as the cause of missing moves), and the event-loop line notes the 10 ms sampling interval. `LOAD_EMAIL` and `LOAD_PASSWORD` now go in `.env.development.local` instead of the command line, to keep the password out of shell history. Recorded Adam's 60-second local and hosted dev runs with commentary on the hosted results and ticked steps 1 to 3, with the Worker's and the World Durable Object's dashboard CPU (and the Worker's wall time) read from Adam's screenshots and commentary on the Free-plan limits. Earlier the same day (0.2): Claude marked step 4 done (the hosted dev advisors showed only the five accepted findings, including the new `get_my_results` one, now recorded in the Supabase checklist); Adam ticked the completed tasks. |
 | 0.1 | 11/18/2026 | Created the manual checklist for the hosted dev runtime (`portal-runtime-dev`): wrangler login, `env.dev` vars, the Worker secret, the hosted dev migration, the first deploy, a scripted smoke check, and handing the runtime URL to Ryan. Production stays deferred until launch. The load check is deferred. |
 
@@ -222,7 +223,7 @@ npx tsx --env-file=.env.development.local scripts/load-check.ts --hosted
 
 Not until launch, and only with explicit authorization from both partners.
 
-- [ ] 1. Fill in `env.production` vars (`SUPABASE_URL` of the production project, `ALLOWED_ORIGINS` of the production frontend only; no local origins).
+- [x] 1. Fill in `env.production` vars (`SUPABASE_URL` of the production project, `ALLOWED_ORIGINS` of the production frontend only; no local origins).
 - [ ] 2. `npx wrangler --cwd runtime secret put SUPABASE_SECRET_KEY --env production` with the production secret key.
-- [ ] 3. Apply migrations to production only through the authorized launch process.
+- [x] 3. Apply migrations to production only through the authorized launch process.
 - [ ] 4. `npx wrangler --cwd runtime deploy --env production`, then give Ryan the production runtime URL through the launch process.

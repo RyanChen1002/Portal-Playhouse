@@ -1,6 +1,6 @@
 // Portal Playhouse runtime: the Worker and the World Durable Object.
 // Top level = local development and tests (local Supabase stack, local preview origins).
-// `env.dev` and `env.production` hold placeholders only; Adam fills `dev` in Task 12.
+// `env.dev` and `env.production` are the hosted environments. Their vars are public values.
 // Secret SUPABASE_SECRET_KEY: `.dev.vars` locally (see .dev.vars.example),
 // `wrangler secret put SUPABASE_SECRET_KEY --env <name>` for hosted environments.
 {
@@ -36,8 +36,8 @@
     "production": {
       "name": "portal-runtime-production",
       "vars": {
-        "SUPABASE_URL": "https://REPLACE-production.supabase.co",
-        "ALLOWED_ORIGINS": "https://REPLACE-production-frontend.example"
+        "SUPABASE_URL": "https://gcwjmfnyomhrkuegszkl.supabase.co",
+        "ALLOWED_ORIGINS": "https://portal-playhouse-prod.vercel.app"
       },
       "secrets": {
         "required": ["SUPABASE_SECRET_KEY"]
