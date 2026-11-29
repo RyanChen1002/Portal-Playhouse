@@ -263,7 +263,7 @@ async function updateProfile(input) {
 }
 live.updateProfile = updateProfile;
 
-// Preserve the offline welcome flow and explicitly opt into real development accounts.
+// Preserve offline practice alongside real account sign-in.
 const form = $("#login-form"),
   offlineSubmit = form.onsubmit;
 const mode = document.createElement("button");
@@ -296,7 +296,7 @@ function renderAuth() {
   $("#demo-enter").hidden = authMode;
   $(".or-line").hidden = authMode;
   $("#login-step .demo-disclosure").textContent = authMode
-    ? "Accounts use our development server. Available online rooms are shown in the lobby."
+    ? "Sign in to see which rooms are available for online play."
     : "Offline practice uses sample data. Nothing is sent or saved online.";
   $("#login-error").textContent = "";
   form.querySelectorAll("input").forEach(input => input.removeAttribute("aria-invalid"));
@@ -791,7 +791,7 @@ function frame(now) {
               )
               ? "Your teammate is ready — choose Ready."
               : "Waiting for both players to choose Ready."
-          : "Live development game · Server controls the round";
+          : "Online game · Server controls the round";
   if (result && !round && result.sessionId !== lastResultId) {
     lastResultId = result.sessionId;
     $("#live-result-title").textContent =

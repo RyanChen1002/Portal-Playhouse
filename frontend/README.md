@@ -1,11 +1,12 @@
 # Local 3D preview
 
-**Version:** 0.20
+**Version:** 0.21
 
 ## Change History
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.21 | 11/28/2026 | Added separate production service settings for the official Vercel host and updated online labels. |
 | 0.20 | 11/26/2026 | Draw static lobby sign textures at scene setup. Live occupancy still updates in room details. Earlier that day (0.19): fixed Escape dismissal and keyboard focus for the lobby room details dialog. |
 | 0.18 | 11/25/2026 | Shared online room availability between the lobby and room entry, and updated welcome text. Earlier that day (0.17): Aligned Workshop lobby signs and controls with the server room list. Earlier that day (0.16): added Workshop routing, state rendering and controls when the runtime advertises the room. Earlier that day (0.15): added inline retry for online history, preserving loaded rows on a failed request. Earlier that day (0.14): shortened the UI history entry and clarified the one-level online release target. |
 | 0.13 | 11/23/2026 | Made online sign-in the default and fixed the sign-in transition. Added Enter/K room entry, H/click room details, and improved Escape handling. Connected lobby paths and glass walkways, simplified the fountain, enlarged room signs and the 3D view, narrowed the sidebar, and removed the sample lock toggle. Earlier that day (0.12): improved Portal Partners instructions, Ready, bridge and result feedback; added paginated history, live occupancy and themed furniture. |
