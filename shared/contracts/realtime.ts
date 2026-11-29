@@ -1,8 +1,8 @@
 import type { AvatarId, ErrorCode, Result } from './types';
 
 export type Vec3 = { x: number; y: number; z: number };
-export type RoomId = string; // 'lobby' | 'portal' | 'workshop' in this release
-export const GAME_TYPES = ['portal-partners', 'power-up-workshop'] as const;
+export type RoomId = string; // 'lobby' | 'portal' | 'workshop' | 'cafe' | 'rescue' | 'train' in this release
+export const GAME_TYPES = ['portal-partners', 'power-up-workshop', 'playhouse-cafe', 'room-rescue', 'tiny-train-team'] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 /** Interaction targets are opaque ids; each game module decides which ones it accepts. */
 export const TARGET_PATTERN = /^[A-Za-z0-9-]{1,32}$/;
@@ -10,7 +10,7 @@ export type PortalPartnersTarget = 'lever' | 'crystal-a' | 'crystal-b' | 'exit';
 export type Outcome = 'win' | 'loss' | 'cancelled';
 export type CancelReason = 'left' | 'disconnected' | 'error';
 export type PersistenceStatus = 'pending' | 'saved' | 'failed';
-export type CorrectionReason = 'rejected' | 'bridgeClosed';
+export type CorrectionReason = 'rejected' | 'bridgeClosed' | 'sofaCarry';
 
 export interface PlayerCard {
   id: string;
@@ -66,13 +66,64 @@ export interface PowerUpWorkshopState extends GameStateBase {
   mistakes: number;
   feedback: string; // shared text about the latest accepted action; '' at start
 }
-/** One member per game; each game adds its own. */
-export type GameStatePayload =
-  | { sessionId: string; revision: number; gameType: 'portal-partners'; state: PortalPartnersState }
-  | { sessionId: string; revision: number; gameType: 'power-up-workshop'; state: PowerUpWorkshopState };
-export type SessionSnapshot =
-  | ({ sessionId: string; gameType: 'portal-partners' } & PortalPartnersState)
-  | ({ sessionId: string; gameType: 'power-up-workshop' } & PowerUpWorkshopState);
+export type PlayhouseCafeTarget = 'salad' | 'soup' | 'board' | 'stove' | 'serve' | 'bin';
+export const PLAYHOUSE_CAFE_TARGETS: readonly PlayhouseCafeTarget[] = ['salad', 'soup', 'board', 'stove', 'serve', 'bin'];
+export type Dish = 'salad' | 'soup';
+export type CafeItem = 'raw-salad' | 'raw-soup' | 'salad' | 'soup';
+export interface PlayhouseCafeState extends GameStateBase {
+  orders: Dish[]; // ['salad', 'soup', 'salad', 'soup']
+  completedOrders: number; // 0..4; orders[completedOrders] is the current order
+  players: { id: string; held: CafeItem | null; served: number }[]; // join order
+  preparation: { dish: Dish; playerId: string; remainingMs: number } | null;
+  requiredOrderPlayerId: string | null; // set only while the final order is reserved
+  mistakes: number;
+  feedback: string; // shared text about the latest accepted action; '' at start
+}
+export type RoomRescueTarget =
+  | 'item-0' | 'item-1' | 'item-2' | 'item-3'
+  | 'spot-0' | 'spot-1' | 'spot-2' | 'spot-3'
+  | 'sofa' | 'rotate-sofa' | 'sofa-spot';
+export const ROOM_RESCUE_TARGETS: readonly RoomRescueTarget[] = [
+  'item-0', 'item-1', 'item-2', 'item-3',
+  'spot-0', 'spot-1', 'spot-2', 'spot-3',
+  'sofa', 'rotate-sofa', 'sofa-spot',
+];
+export type RescueSofa =
+  | { status: 'atSource' }
+  | { status: 'carried'; leaderId: string; vertical: boolean }
+  | { status: 'placed' };
+export interface RoomRescueState extends GameStateBase {
+  itemsPlaced: boolean[]; // 4, by item number
+  players: { id: string; held: number | null }[]; // join order; held is an item number
+  sofa: RescueSofa;
+  feedback: string; // shared text about the latest accepted action; '' at start
+}
+export type TinyTrainTeamTarget =
+  | 'rail-0' | 'rail-1' | 'rail-2' | 'rail-3' | 'rail-4' | 'rail-5'
+  | 'supply' | 'rotate-track';
+export const TINY_TRAIN_TEAM_TARGETS: readonly TinyTrainTeamTarget[] = [
+  'rail-0', 'rail-1', 'rail-2', 'rail-3', 'rail-4', 'rail-5',
+  'supply', 'rotate-track',
+];
+export interface TinyTrainTeamState extends GameStateBase {
+  railsPlaced: boolean[]; // 6, by route segment
+  players: { id: string; rail: 'horizontal' | 'vertical' | null }[]; // join order; null = empty hands
+  trainStep: number; // 0..6: the next segment the train must pass
+  mistakes: number; // wrong-orientation attempts
+  feedback: string; // shared text about the latest accepted action; '' at start
+}
+/** Each game's `game.state` fields; every `GAME_TYPES` entry must have one. */
+export interface GameStateByType {
+  'portal-partners': PortalPartnersState;
+  'power-up-workshop': PowerUpWorkshopState;
+  'playhouse-cafe': PlayhouseCafeState;
+  'room-rescue': RoomRescueState;
+  'tiny-train-team': TinyTrainTeamState;
+}
+export type GameStatePayload = {
+  [G in GameType]: { sessionId: string; revision: number; gameType: G; state: GameStateByType[G] };
+}[GameType];
+export type SessionSnapshot = { [G in GameType]: { sessionId: string; gameType: G } & GameStateByType[G] }[GameType];
 export interface GameFinished {
   sessionId: string;
   outcome: Outcome;

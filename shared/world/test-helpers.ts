@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
 import type { AvatarId, PlayerCard, RoomSummary, ServerMessage, Vec3 } from '../contracts';
-import { PORTAL_ROOM, type WorldConfig } from './config';
+import { PORTAL_ROOM, type GameRoomConfig, type WorldConfig } from './config';
 import { World, type ConnId, type Outgoing } from './world';
 
 export interface TestWorld {
@@ -133,6 +133,32 @@ export function setup(count: number, joiners: number[] = [], config?: WorldConfi
   }
   tw.clear();
   return tw;
+}
+
+/**
+ * Admits players 1..count, walks 1 and 2 from the courtyard spawn to `room.entrance`, joins and
+ * readies them in the default world; returns the first `game.state` and clears the outbox.
+ * `onModuleError` collects the world's module-error reports.
+ */
+export function startGame(
+  room: GameRoomConfig,
+  count = 2,
+  onModuleError?: (message: string) => void,
+): { tw: TestWorld; sid: string; state: object } {
+  const tw = makeWorld(undefined, onModuleError);
+  admitAll(tw, count);
+  for (const n of [1, 2]) {
+    walk(tw, n, LOBBY_SPAWN, room.entrance);
+    join(tw, n, room.id);
+    expect(lastReply(tw.messagesFor(conn(n)))?.type).toBe('request.accepted');
+  }
+  ready(tw, 1);
+  ready(tw, 2);
+  const states = only(tw.messagesFor(conn(1)), 'game.state');
+  expect(states).toHaveLength(1);
+  const payload = states[0]!.payload;
+  tw.clear();
+  return { tw, sid: payload.sessionId, state: payload.state };
 }
 
 export function only<T extends ServerMessage['type']>(msgs: ServerMessage[], type: T) {

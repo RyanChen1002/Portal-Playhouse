@@ -5,9 +5,9 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { createTestAccounts } from '../../scripts/create-test-accounts';
 import type { GameResult, PortalClient, Result, WorldConnection } from '../contracts/index';
-import { PORTAL_ROOM, WORKSHOP_ROOM } from '../world/config';
+import { CAFE_ROOM, PORTAL_ROOM, RESCUE_ROOM, TRAIN_ROOM, WORKSHOP_ROOM } from '../world/config';
 import { signedInRuntimeClient, startLocalRuntime, type LocalRuntime, type RuntimeClient } from './runtime-env';
-import { playToWin, playWorkshopToWin, record, waitFor, walkTo } from './world-contract-suite';
+import { playCafeToWin, playToWin, playWorkshopToWin, record, waitFor, walkTo } from './world-contract-suite';
 
 const TEST_TIMEOUT_MS = 90_000;
 let runtime: LocalRuntime;
@@ -301,4 +301,68 @@ describe('real runtime: Power-Up Workshop', () => {
     },
     TEST_TIMEOUT_MS,
   );
+});
+
+describe('real runtime: Cafe, Rescue and Train', () => {
+  it(
+    'a Cafe win is saved for both players with score 4 and raises winsTotal by exactly 1',
+    async () => {
+      const [ca, a, cb, b] = await twoPlayers();
+      const before = [await winsTotal(ca.client), await winsTotal(cb.client)];
+      const sid = await startRound(a, b, CAFE_ROOM);
+      const seenA = record(a);
+      const seenB = record(b);
+      await playCafeToWin(a, b);
+      for (const seen of [seenA, seenB]) {
+        await waitFor(() => seen.some((e) => e.type === 'result.saved'), 'the win to be saved', 30_000);
+      }
+      for (const [rc, was] of [
+        [ca, before[0]!],
+        [cb, before[1]!],
+      ] as const) {
+        const rows = (await results(rc.client)).filter((r) => r.sessionId === sid);
+        expect(rows).toHaveLength(1);
+        expect(rows[0]).toMatchObject({ gameType: 'playhouse-cafe', outcome: 'win', score: 4, cancelReason: null });
+        expect(await winsTotal(rc.client)).toBe(was + 1);
+      }
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  for (const [room, gameType] of [
+    [CAFE_ROOM, 'playhouse-cafe'],
+    [RESCUE_ROOM, 'room-rescue'],
+    [TRAIN_ROOM, 'tiny-train-team'],
+  ] as const) {
+    it(
+      `a timed-out ${room.id} round is saved as a loss with score 0`,
+      async () => {
+        const [ca, , cb] = await twoPlayers();
+        await leaveAll();
+        const winsBefore = [await winsTotal(ca.client), await winsTotal(cb.client)];
+        await runtime.restart({ ROUND_MS: '3000' });
+        try {
+          const a = await connect(ca);
+          const b = await connect(cb);
+          const sid = await startRound(a, b, room);
+          const seenB = record(b);
+          await waitFor(() => b.snapshot().lastFinished?.sessionId === sid, 'the round to time out', 10_000);
+          expect(b.snapshot().lastFinished!.outcome).toBe('loss');
+          await waitFor(() => seenB.some((e) => e.type === 'result.saved'), 'the loss to be saved', 15_000);
+          for (const [rc, was] of [
+            [ca, winsBefore[0]!],
+            [cb, winsBefore[1]!],
+          ] as const) {
+            const row = (await results(rc.client)).find((r) => r.sessionId === sid);
+            expect(row).toMatchObject({ gameType, outcome: 'loss', score: 0, cancelReason: null });
+            expect(await winsTotal(rc.client)).toBe(was);
+          }
+        } finally {
+          await leaveAll();
+          await runtime.restart();
+        }
+      },
+      TEST_TIMEOUT_MS,
+    );
+  }
 });

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { ERROR_CODES } from './types';
-import { GAME_TYPES, parseClientMessage, POWER_UP_WORKSHOP_TARGETS, type ClientMessage } from './realtime';
+import {
+  GAME_TYPES,
+  parseClientMessage,
+  PLAYHOUSE_CAFE_TARGETS,
+  POWER_UP_WORKSHOP_TARGETS,
+  ROOM_RESCUE_TARGETS,
+  TINY_TRAIN_TEAM_TARGETS,
+  type ClientMessage,
+} from './realtime';
 
 const pos = { x: 1, y: 0, z: -2 };
 const samples: ClientMessage[] = [
@@ -56,8 +64,37 @@ describe('parseClientMessage', () => {
     }
   });
 
-  it('lists both game types', () => {
-    expect(GAME_TYPES).toEqual(['portal-partners', 'power-up-workshop']);
+  it('accepts every Playhouse Cafe target', () => {
+    expect(PLAYHOUSE_CAFE_TARGETS).toEqual(['salad', 'soup', 'board', 'stove', 'serve', 'bin']);
+    for (const target of PLAYHOUSE_CAFE_TARGETS) {
+      const r = parseClientMessage(
+        JSON.stringify({ type: 'game.interact', requestId: 'a', payload: { sessionId: 's', actionId: 'x', target } }),
+      );
+      expect(r.error).toBeNull();
+      expect(r.data).toEqual({ type: 'game.interact', requestId: 'a', payload: { sessionId: 's', actionId: 'x', target } });
+    }
+  });
+
+  it('accepts every Room Rescue target', () => {
+    for (const target of ROOM_RESCUE_TARGETS) {
+      const r = parseClientMessage(
+        JSON.stringify({ type: 'game.interact', requestId: 'a', payload: { sessionId: 's', actionId: 'x', target } }),
+      );
+      expect(r.error).toBeNull();
+    }
+  });
+
+  it('accepts every Tiny Train Team target', () => {
+    for (const target of TINY_TRAIN_TEAM_TARGETS) {
+      const r = parseClientMessage(
+        JSON.stringify({ type: 'game.interact', requestId: 'a', payload: { sessionId: 's', actionId: 'x', target } }),
+      );
+      expect(r.error).toBeNull();
+    }
+  });
+
+  it('lists the game types', () => {
+    expect(GAME_TYPES).toEqual(['portal-partners', 'power-up-workshop', 'playhouse-cafe', 'room-rescue', 'tiny-train-team']);
   });
 
   it('rejects targets outside the target rule', () => {

@@ -18,6 +18,7 @@ import type {
 } from '../contracts/index';
 import { COURTYARD_SPAWN, PORTAL_ROOM } from '../world/config';
 import { ARENA_SPAWNS, CRYSTAL_A, CRYSTAL_B, LEVER, PLATE } from '../world/games/portal-partners';
+import { CAFE_ORDERS, CAFE_POINTS } from '../world/games/playhouse-cafe';
 import { CABLE_POINTS, GEAR_POINTS, POWER_LEFT, POWER_RIGHT, SOCKET_POINTS } from '../world/games/power-up-workshop';
 
 export interface WorldContractFactory {
@@ -193,6 +194,43 @@ export async function playWorkshopToWin(a: WorldConnection, b: WorldConnection):
     'the gears and sockets to be complete',
   );
   expectOk(await b.interact('power-right'));
+}
+
+/** The connection's room session, when it is a Playhouse Cafe round. */
+function cafeSession(c: WorldConnection) {
+  const s = c.snapshot().room.session;
+  return s?.gameType === 'playhouse-cafe' ? s : undefined;
+}
+
+/**
+ * Plays a started Playhouse Cafe round to a win, one order at a time. The players alternate
+ * (a, b, a, b), so both have served before the last order. Walking routes use the open lane at
+ * z = 0 and stand 1.6 in front of each station, clear of the furniture boxes and inside the
+ * 1.9 interaction and 2.4 preparation radii.
+ */
+export async function playCafeToWin(a: WorldConnection, b: WorldConnection): Promise<void> {
+  if (!cafeSession(a)) throw new Error('playCafeToWin: not a Playhouse Cafe round');
+  const stand = (t: keyof typeof CAFE_POINTS, dz: number) => ({ x: CAFE_POINTS[t].x, z: CAFE_POINTS[t].z + dz });
+  const via = async (c: WorldConnection, to: { x: number; z: number }) => {
+    const from = c.snapshot().self.position!;
+    await walkPath(c, [v(from.x, 0), v(to.x, 0), v(to.x, to.z)]);
+  };
+  for (const [i, dish] of CAFE_ORDERS.entries()) {
+    const c = i % 2 === 0 ? a : b;
+    const raw = stand(dish, 1.6);
+    const station = stand(dish === 'salad' ? 'board' : 'stove', 1.6);
+    const serve = stand('serve', -1.6);
+    await via(c, raw);
+    expectOk(await c.interact(dish));
+    await via(c, station);
+    expectOk(await c.interact(dish === 'salad' ? 'board' : 'stove'));
+    await waitFor(
+      () => cafeSession(c)?.players.find((p) => p.id === c.playerId)?.held === dish,
+      `the ${dish} to be prepared`,
+    );
+    await via(c, serve);
+    expectOk(await c.interact('serve'));
+  }
 }
 
 export function describeWorldContract(label: string, factory: WorldContractFactory): void {
