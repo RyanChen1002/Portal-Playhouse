@@ -25,3 +25,12 @@ __pycache__/
 
 # Local deployment metadata
 .vercel/
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
+supabase/signing_keys.json
+
+# Cloudflare Workers local state and secrets
+runtime/.dev.vars
+.wrangler/
