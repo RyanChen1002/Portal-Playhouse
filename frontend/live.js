@@ -12,7 +12,7 @@ import {
 import { createStage } from "./games/scene.js";
 import { bindDialogEscape } from "./games/menu.js";
 import { authenticate, notifyAuthenticated, welcomeView } from "./auth.js";
-import { near } from "./games/rules.js";
+import { games, move, near } from "./games/rules.js";
 import { targets } from "./games/practice.js";
 
 import { supportsOnlineRoom } from "./games/rooms.js";
@@ -206,12 +206,19 @@ async function refreshHistory(cursor = null) {
 window.addEventListener("hashchange", () => {
   if (location.hash === "#history") refreshHistory();
 });
+let renderedSnapshot;
+let movementFrame = 0;
+let gameMovementPending = false;
 function emit(reset = false) {
   if (!connection) return;
+  if (movementFrame) cancelAnimationFrame(movementFrame);
+  movementFrame = 0;
+  gameMovementPending = false;
+  renderedSnapshot = connection.snapshot();
   window.dispatchEvent(
     new CustomEvent("playhouse-online-state", {
       detail: {
-        snapshot: connection.snapshot(),
+        snapshot: renderedSnapshot,
         state: connection.state,
         reset,
       },
@@ -219,6 +226,10 @@ function emit(reset = false) {
   );
 }
 function disconnectView() {
+  if (movementFrame) cancelAnimationFrame(movementFrame);
+  movementFrame = 0;
+  renderedSnapshot = undefined;
+  gameMovementPending = false;
   unsub.forEach((fn) => fn());
   unsub = [];
   connection = null;
@@ -229,7 +240,6 @@ async function connect() {
   for (const name of [
     "player.joined",
     "player.left",
-    "player.updated",
     "player.connection",
     "player.ready",
     "room.updated",
@@ -238,6 +248,13 @@ async function connect() {
     "result.saved",
   ])
     unsub.push(connection.on(name, () => emit()));
+  unsub.push(connection.on("player.updated", () => {
+    if (dialog.open) {
+      gameMovementPending = true;
+      return;
+    }
+    if (!movementFrame) movementFrame = requestAnimationFrame(() => emit());
+  }));
   for (const name of ["world.snapshot", "room.snapshot", "player.corrected"])
     unsub.push(connection.on(name, () => emit(true)));
   unsub.push(
@@ -440,19 +457,27 @@ function closeScene() {
   );
   $("#world").focus();
 }
+const rotateButton = document.createElement("button");
+rotateButton.type = "button";
+rotateButton.className = "game-button";
+rotateButton.textContent = "R · Rotate";
+rotateButton.addEventListener("click", () => command("rotate"));
+dialog.querySelector("[data-live=ready]").before(rotateButton);
 function openScene(id) {
   if (dialog.open) return;
   const workshop = id === "workshop";
-  const title = workshop ? "Power-Up Workshop" : "Portal Partners";
+  const game = games.find(game => game.id === id);
+  const title = game.name;
+  rotateButton.hidden = !["rescue", "train"].includes(id);
   dialog.querySelector("h1").textContent = title;
   const guide = dialog.querySelector(".live-intro");
   guide.querySelector(".game-eyebrow").textContent = title.toUpperCase();
-  guide.querySelector("h2").textContent = workshop ? "Power the machine together." : "Hold, cross, collect, meet.";
+  guide.querySelector("h2").textContent = workshop ? "Power the machine together." : game.description;
   const steps = workshop ? [
     "Rotate the gears to match the displayed targets.",
     "Carry each cable to its matching socket.",
     "Stand at left power while your teammate activates right power.",
-  ] : [
+  ] : id !== "portal" ? game.steps : [
     "One teammate holds the gold pressure plate so the bridge stays open.",
     "The other crosses, pulls the lever, and latches the bridge open.",
     "Both collect a crystal, then meet at the exit.",
@@ -471,7 +496,7 @@ function openScene(id) {
   window.playhouseGameOpen = true;
   dialog.showModal();
   dialog.querySelectorAll(".game-cover").forEach(cover => (cover.hidden = true));
-  if (workshop || !introSeen) {
+  if (id !== "portal" || !introSeen) {
     intro = true;
     dialog.querySelector(".live-intro").hidden = false;
   }
@@ -538,7 +563,7 @@ function showMenu(confirm = false) {
     : "Take a moment.";
   $("#live-menu-copy").textContent = confirm
     ? "Leaving an active round cancels it for both players. Press Tab, then Enter to confirm; Escape keeps playing."
-    : connection?.snapshot().self.roomId === "workshop" ? workshopGuide : "The online round keeps running. Hold the gold plate, let your teammate cross and pull the lever, then collect both crystals and meet at the exit. Press Tab, then Enter to return to the lobby; Escape resumes.";
+    : "The online round keeps running. Choose Return to lobby to leave, or Escape to resume.";
   dialog.querySelector("[data-live=leave]").textContent = confirm
     ? "Confirm leave"
     : "Return to lobby";
@@ -613,11 +638,17 @@ async function command(cmd) {
       checked(await connection.setReady(!me?.ready));
     }
     if (
-      cmd === "interact" &&
+      (cmd === "interact" || cmd === "rotate") &&
       connection.state === "connected" &&
       view?.status === "playing" &&
       !menu
     ) {
+      if (view.winHeldAt) return;
+      if (cmd === "rotate") {
+        const rotation = view.id === "rescue" ? "rotate-sofa" : view.id === "train" ? "rotate-track" : null;
+        if (rotation) checked(await connection.interact(rotation));
+        return;
+      }
       const p = view.players[view.active],
         target = targets(view)
           .filter((t) => t.id !== "plate" && t.id !== "power-left" && near(p, t, view.id === "workshop" ? 1.9 : undefined))
@@ -693,6 +724,10 @@ dialog.addEventListener("keydown", (event) => {
     event.preventDefault();
     keys.add(k);
   }
+  if (k === "r" && !event.repeat && ["rescue", "train"].includes(view?.id)) {
+    event.preventDefault();
+    command("rotate");
+  }
   if (k === "e" && !event.repeat) {
     event.preventDefault();
     command("interact");
@@ -704,11 +739,36 @@ window.addEventListener("keyup", (event) =>
 window.addEventListener("blur", () => keys.clear());
 document.addEventListener("visibilitychange", () => keys.clear());
 dialog.addEventListener("focusout", () => keys.clear());
+function liveGoal(view) {
+  if (view.id === "workshop") return workshopGuide;
+  if (view.id === "cafe") {
+    const dish = view.orders[view.score];
+    const required = view.players.find(player => player.id === view.requiredOrderPlayerId);
+    const prep = view.preparation;
+    if (!dish) return "All orders served.";
+    return "Order " + (view.score + 1) + "/" + view.orders.length + ": " + dish +
+      (required ? " · " + required.name + " serves" : "") +
+      (prep ? " · Preparing " + prep.dish + " (" + (prep.remainingMs / 1000).toFixed(1) + "s)" : "");
+  }
+  if (view.id === "rescue") return (view.carrySofa
+    ? view.followingSofa ? "Your teammate leads the sofa carry." : "Guide the sofa to its spot. R rotates."
+    : "Deliver the items to their matching spots and place the sofa.") +
+    " Items: " + view.items.filter(Boolean).length + "/4.";
+  if (view.id === "train") return "Build ahead of the train. R rotates the rail. Track: " +
+    view.rails.filter(Boolean).length + "/6 · Train: " + view.trainStep + "/6" +
+    (view.players[view.active].railOrientation ? " · Holding " + view.players[view.active].railOrientation : "");
+  if (view.crystals.every(Boolean)) return "Meet at the exit together and press E.";
+  return view.latched ? "Collect both crystals." : "Hold the gold plate so your teammate can cross and pull the lever.";
+}
 function frame(now) {
-  if (!dialog.open || !connection) return;
+  if (!dialog.open || !connection || !renderedSnapshot) return;
+  if (gameMovementPending) {
+    gameMovementPending = false;
+    renderedSnapshot = connection.snapshot();
+  }
   const dt = last ? Math.min(0.04, (now - last) / 1000) : 0;
   last = now;
-  const snapshot = connection.snapshot(),
+  const snapshot = renderedSnapshot,
     next = portalView(snapshot, view, resetPrediction),
     key = next.id + (next.id === "workshop" ? JSON.stringify(next.config) : "") + next.players.map((p) => (p.id || "") + p.avatarId + p.name).join("|");
   resetPrediction = false;
@@ -728,6 +788,7 @@ function frame(now) {
   if (
     connection.state === "connected" &&
     view.status === "playing" &&
+    !view.winHeldAt && !view.followingSofa && !intro &&
     !menu &&
     !document.hidden &&
     document.activeElement === dialog.querySelector(".game-viewport")
@@ -739,8 +800,15 @@ function frame(now) {
         Number(keys.has("s") || keys.has("arrowdown")) -
         Number(keys.has("w") || keys.has("arrowup"));
     if (dx || dz) {
-      const p = view.players[view.active],
-        candidate = advancePortal(p, dx, dz, dt, view.authoritativeBridgeOpen, view.id === "workshop");
+      const p = view.players[view.active];
+      let candidate;
+      if (view.id === "cafe" || view.id === "rescue") {
+        const prediction = { ...view, players: view.players.map(player => ({ ...player })) };
+        move(prediction, dx, dz, dt);
+        candidate = prediction.players[view.active];
+      } else {
+        candidate = advancePortal(p, dx, dz, dt, view.authoritativeBridgeOpen, view.id !== "portal");
+      }
       Object.assign(p, candidate);
       connection.sendMove({ x: p.x, y: 0, z: p.z }, Math.atan2(dx, dz));
     }
@@ -749,12 +817,7 @@ function frame(now) {
     round = snapshot.room.session,
     result = snapshot.lastFinished;
   $("#live-goal").textContent = round
-    ? view.id === "workshop" ? workshopGuide : round.crystals.every(Boolean)
-      ? "Meet at the exit together and press E."
-      : round.latched
-        ? "Collect both crystals."
-        : "Hold the gold plate so your teammate can cross and pull the lever."
-    : "Both players choose Ready to begin.";
+    ? liveGoal(view) : "Both players choose Ready to begin.";
   if (round && view.id === "portal") {
     $("#live-goal").textContent += " " + bridgeStatusLabel(round) + ".";
   }
@@ -767,6 +830,7 @@ function frame(now) {
     )
     .join(" / ");
   const ready = dialog.querySelector("[data-live=ready]");
+  rotateButton.disabled = !round || !!view.winHeldAt || busy || connection.state !== "connected";
   ready.hidden = !!round;
   ready.disabled = connection.state !== "connected" || busy;
   ready.textContent =
@@ -791,7 +855,7 @@ function frame(now) {
               )
               ? "Your teammate is ready — choose Ready."
               : "Waiting for both players to choose Ready."
-          : "Online game · Server controls the round";
+          : view.winHeldAt ? "Win held. Waiting for your teammate to reconnect." : view.feedback || "Online game · Server controls the round";
   if (result && !round && result.sessionId !== lastResultId) {
     lastResultId = result.sessionId;
     $("#live-result-title").textContent =

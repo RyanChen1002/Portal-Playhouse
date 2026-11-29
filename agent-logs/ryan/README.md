@@ -23,3 +23,15 @@ The login page had a Sign in button but no Create account option, even though th
 **Date: 11/22/2026**
 
 Clicking Create account showed an error loading `portal-client.js`. The local server returned 503 because its sandbox permissions blocked the bundler. Restarting the preview server with the needed permissions fixed the file request, which then returned 200. No Supabase settings needed to change.
+
+## 5. The PR was missing its screenshots
+
+**Date: 11/24/2026**
+
+PR #20 said screenshots would be attached, but the description only had a placeholder. Ryan had to ask again for the actual images in a PR comment so the team could see the local preview.
+
+## 6. Two-player movement still looked delayed
+
+**Date: 11/28/2026**
+
+Ryan still saw a delay when another player moved after the earlier lobby fix. The follow-up reduced repeated UI updates and stopped copying the full game state on every frame. All 100 frontend and build tests passed. The two-account browser test received movement updates without JavaScript errors, but it ran too slowly to confirm that walking looked smoother.

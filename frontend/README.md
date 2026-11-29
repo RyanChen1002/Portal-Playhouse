@@ -1,12 +1,13 @@
 # Local 3D preview
 
-**Version:** 0.21
+**Version:** 0.24
 
 ## Change History
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 0.21 | 11/28/2026 | Added separate production service settings for the official Vercel host and updated online labels. |
+| 0.24 | 11/29/2026 | Integrated separate production service settings and updated online labels. |
+| 0.23 | 11/28/2026 | Smoothed teammate movement in online games and applied incoming positions in the game render loop. Earlier that day (0.22): reduced lobby updates while players walk and reused the latest game snapshot between frames. Earlier that day (0.21): connected Cafe, Rescue and Train to their server rooms and added shared round feedback and held-win timing. |
 | 0.20 | 11/26/2026 | Draw static lobby sign textures at scene setup. Live occupancy still updates in room details. Earlier that day (0.19): fixed Escape dismissal and keyboard focus for the lobby room details dialog. |
 | 0.18 | 11/25/2026 | Shared online room availability between the lobby and room entry, and updated welcome text. Earlier that day (0.17): Aligned Workshop lobby signs and controls with the server room list. Earlier that day (0.16): added Workshop routing, state rendering and controls when the runtime advertises the room. Earlier that day (0.15): added inline retry for online history, preserving loaded rows on a failed request. Earlier that day (0.14): shortened the UI history entry and clarified the one-level online release target. |
 | 0.13 | 11/23/2026 | Made online sign-in the default and fixed the sign-in transition. Added Enter/K room entry, H/click room details, and improved Escape handling. Connected lobby paths and glass walkways, simplified the fountain, enlarged room signs and the 3D view, narrowed the sidebar, and removed the sample lock toggle. Earlier that day (0.12): improved Portal Partners instructions, Ready, bridge and result feedback; added paginated history, live occupancy and themed furniture. |
@@ -35,7 +36,7 @@ Verification on 11/21/2026: 71 frontend tests and 191 shared unit tests passed. 
 
 Keyboard control starts when you enter the lobby and returns after leaving a game. Hold WASD or arrows to walk. The five furnished rooms keep their existing entrances, connected by themed floor paths around the central fountain. Press **Enter** (or **K**) near a doorway to start its game. Click a room sign or press **H** nearby to open its compact details card; Escape closes it. Furniture and walls block movement. Focus loss stops walking.
 
-The frontend opens Portal Partners online and supports Power-Up Workshop online when the runtime lists its room. Cafe, Rescue and Train remain local practice. The online release target is one level per game. The existing local practice progression is still present. Offline practice uses sample lobby characters; online play displays players received from the shared client. Desktop WebGL and keyboard support are required; mobile is layout preview only.
+The frontend opens Portal Partners online and supports Power-Up Workshop online when the runtime lists its room. Cafe, Rescue and Train also support online play when the connected runtime lists their rooms. The online release target is one level per game. The existing local practice progression is still present. Offline practice uses sample lobby characters; online play displays players received from the shared client. Desktop WebGL and keyboard support are required; mobile is layout preview only.
 
 ## Play the five practice games
 
