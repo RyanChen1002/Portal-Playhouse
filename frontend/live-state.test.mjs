@@ -221,3 +221,36 @@ test("Workshop server errors are not reported as a player leaving", () => {
   assert.match(resultText({ outcome: "cancelled", reason: "error", persistenceStatus: "saved" }), /game server encountered an error/);
   assert.equal(historyRow({ gameType: "power-up-workshop", outcome: "cancelled" }).game, "Power-Up Workshop");
 });
+
+test("online game views retain authoritative Cafe, Rescue and Train state", () => {
+  const state = snapshot();
+  state.self.roomId = "cafe";
+  Object.assign(state.room.session, {
+    completedOrders: 2, orders: ["salad", "soup", "salad", "soup"],
+    players: [{ id: "b", held: "salad" }],
+    startedAt: "2026-11-28T12:00:00Z", serverTime: "2026-11-28T12:00:30Z",
+    winHeldAt: "2026-11-28T12:00:12Z",
+  });
+  let view = portalView(state);
+  assert.equal(view.players[view.active].held, "ready-salad");
+  assert.equal(view.elapsed, 12);
+  state.self.roomId = "rescue";
+  Object.assign(state.room.session, {
+    sofa: { status: "carried", leaderId: "a", vertical: true },
+    itemsPlaced: [true, false, false, false], winHeldAt: null,
+    players: [{ id: "b", held: null }],
+  });
+  view = portalView(state);
+  view.players[view.active].z = 99;
+  assert.equal(portalView(state, view).players[view.active].z, 2);
+  assert.equal(portalView(state).rotation, 1);
+  state.self.roomId = "train";
+  Object.assign(state.room.session, {
+    railsPlaced: [true, false, false, false, false, false], trainStep: 1,
+    players: [{ id: "b", rail: "vertical" }],
+  });
+  view = portalView(state);
+  assert.equal(view.players[view.active].railOrientation, "vertical");
+  assert.equal(view.trainStep, 1);
+  assert.equal(historyRow({ gameType: "tiny-train-team" }).game, "Tiny Train Team");
+});
