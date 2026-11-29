@@ -1,9 +1,12 @@
 # Portal Playhouse
 
+[Play Portal Playhouse on the production site](https://portal-playhouse-prod.vercel.app/)
+
 ## Change History
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.8 | 11/29/2026 | Added the official production website link. |
 | 0.7 | 11/23/2026 | Selected services: the frontend uses static ES modules, with esbuild bundling the shared client; no frontend framework (confirmed by Ryan). |
 | 0.6 | 11/22/2026 | First release now ships all five games playable in real time, instead of one. Updated Project status (lobby and Portal Partners work over the runtime; the other four games are offline practice; the hosted two-account test passed), Planned first release, and Selected services (Cloudflare runtime). Added the runtime design, game ideas, and Cloudflare checklist to the repository links. |
 | 0.5 | 11/21/2026 | Added the load-check command (`scripts/load-check.ts`) and noted its manual hosted mode. |
