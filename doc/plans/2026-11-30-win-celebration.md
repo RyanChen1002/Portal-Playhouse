@@ -6,7 +6,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 0.1 | 11/30/2026 | Initial plan for the approved win celebration design. |
+| 0.2 | 11/30/2026 | Pulse made larger and slower (3 × 1100 ms, 48 px spread with a 12 px blur), with keyframe colours taken from `--win-gold`, at Adam's request after review. Earlier the same day (0.1): initial plan for the approved win celebration design. |
 
 **Goal:** Result cards in all five games, in both practice and online play, enter with a quick, subtle fade. Wins also get a gold pulse that settles into a steady gold border.
 
@@ -21,7 +21,7 @@
 ## Global Constraints
 
 - Entrance: about 150 ms, `ease-out`, opacity plus a rise of a few pixels. No scale, overshoot, or bounce. It must never delay focus or button use.
-- Win pulse: on wins only. Gold, not green. Two or three pulses over about 1.5 s, then a steady thin gold border while the card is open.
+- Win pulse: on wins only. Gold, not green. Three pulses over about 3.3 s, reaching about 40–50 px beyond the card, then a steady thin gold border while the card is open.
 - `prefers-reduced-motion: reduce`: no entrance or pulse. Win cards show only the static gold border.
 - Result cards only. The intro, help, pause, leave-confirmation, and 3D-error covers must look and behave exactly as they do today.
 - Do not change result text, buttons, layout, or the 3D scene.
@@ -93,8 +93,8 @@ git commit -m "Mark result covers so win and result styling can target them"
   - Define `--win-gold: #e0a83a` on `.game-cover.is-win`.
   - `.game-cover.is-result` gets `animation: result-fade 150ms ease-out` (opacity 0 to 1).
   - `.game-cover.is-result .game-menu` gets `animation: result-rise 150ms ease-out` (from `opacity: 0; transform: translateY(6px)`).
-  - `.game-cover.is-win .game-menu` gets `border: 2px solid var(--win-gold)`. Add `win-pulse 500ms ease-out 150ms 3` to its animation list, after `result-rise`.
-  - The `win-pulse` keyframes animate `box-shadow` from `0 25px 80px #1b143640, 0 0 0 0 #e0a83a99` to `0 25px 80px #1b143640, 0 0 0 18px #e0a83a00`. The first shadow is the existing card shadow, kept so the card doesn't lose it.
+  - `.game-cover.is-win .game-menu` gets `border: 2px solid var(--win-gold)`. Add `win-pulse 1100ms ease-out 150ms 3` to its animation list, after `result-rise`.
+  - The `win-pulse` keyframes animate `box-shadow` from `0 25px 80px #1b143640, 0 0 0 0 color-mix(in srgb, var(--win-gold) 70%, transparent)` to `0 25px 80px #1b143640, 0 0 12px 48px color-mix(in srgb, var(--win-gold) 0%, transparent)`. The first shadow is the existing card shadow, kept so the card doesn't lose it.
   - In the existing `@media (prefers-reduced-motion: reduce)` block, add `.game-cover.is-result, .game-cover.is-result .game-menu { animation: none; }`. The gold border is a plain property, so it stays.
 
 - [ ] **Step 2: Build and run the frontend tests.**

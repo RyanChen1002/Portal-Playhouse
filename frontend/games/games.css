@@ -325,7 +325,7 @@
   border: 2px solid var(--win-gold);
   animation:
     result-rise 150ms ease-out,
-    win-pulse 500ms ease-out 150ms 3;
+    win-pulse 1100ms ease-out 150ms 3;
 }
 @keyframes result-fade {
   from {
@@ -342,12 +342,12 @@
   from {
     box-shadow:
       0 25px 80px #1b143640,
-      0 0 0 0 #e0a83a99;
+      0 0 0 0 color-mix(in srgb, var(--win-gold) 70%, transparent);
   }
   to {
     box-shadow:
       0 25px 80px #1b143640,
-      0 0 0 18px #e0a83a00;
+      0 0 12px 48px color-mix(in srgb, var(--win-gold) 0%, transparent);
   }
 }
 .live-ready{min-width:118px;min-height:44px;font-size:14px!important}
