@@ -12,7 +12,7 @@ import {
   nextMove,
 } from "./practice.js";
 import { createStage } from "./scene.js";
-import { bindDialogEscape, menuTransition } from "./menu.js";
+import { bindDialogEscape, menuTransition, markResultCover } from "./menu.js";
 
 const dialog = document.createElement("dialog");
 dialog.id = "game-dialog";
@@ -124,6 +124,7 @@ function launch(id, level = 1) {
   } catch (error) {
     view = "error";
     const cover = dialog.querySelector("#game-cover");
+    markResultCover(cover, null);
     cover.hidden = false;
     cover.innerHTML = `<div class="game-menu"><h2>We couldn't start 3D</h2><p>Check that hardware acceleration is enabled, then try again.</p>${button("leave", "Return to lobby", true)}</div>`;
     cover.querySelector("button").focus();
@@ -143,6 +144,7 @@ function showView(next) {
   heldKeys.clear();
   last = 0;
   const cover = dialog.querySelector("#game-cover");
+  markResultCover(cover, null);
   cover.hidden = view === "playing";
   if (view === "playing") {
     dialog.querySelector(".game-viewport").focus();
@@ -227,6 +229,7 @@ function updateUI() {
     view = "result";
     heldKeys.clear();
     const cover = dialog.querySelector("#game-cover");
+    markResultCover(cover, s.status === "won" ? "win" : "loss");
     cover.hidden = false;
     cover.innerHTML = `<div class="game-menu"><p class="game-eyebrow">${s.status === "won" ? "NICELY DONE" : "TRY A NEW PLAN"}</p><h2>${s.status === "won" ? "Made it together." : "One more go?"}</h2><p>${escapeHTML(s.message)}</p><div class="result-stats"><span><b>${s.score}</b>Objectives</span><span><b>${clock(s.elapsed)}</b>Time</span><span><b>${s.mistakes}</b>Mistakes</span></div><div class="game-menu-actions">${s.status === "won" && (s.level || 1) < levelCount(s.id) ? button("next", "Next level", true) : ""}${button("restart", s.level ? "Retry this level" : "Play again", s.status !== "won")}${s.level > 1 ? button("start-over", "Start from level 1") : ""}${button("leave", "Return to lobby")}</div><small>Practice result · Not saved online</small></div>`;
     cover.querySelector("button").focus();

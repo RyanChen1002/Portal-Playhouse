@@ -11,6 +11,7 @@ import {
   timedMessage,
 } from "./live-state.js";
 import { createStage } from "./games/scene.js";
+import { markResultCover } from "./games/menu.js";
 import { bindDialogEscape } from "./games/menu.js";
 import { authenticate, notifyAuthenticated, welcomeView } from "./auth.js";
 import { games, move, near } from "./games/rules.js";
@@ -882,6 +883,7 @@ function frame(now) {
     const replay = dialog.querySelector("[data-live=replay]");
     replay.hidden = result.outcome === "cancelled";
     dialog.querySelectorAll(".game-cover").forEach((cover) => (cover.hidden = true));
+    markResultCover(dialog.querySelector(".live-result"), result.outcome);
     dialog.querySelector(".live-result").hidden = false;
   }
   const p = view.players[view.active],
