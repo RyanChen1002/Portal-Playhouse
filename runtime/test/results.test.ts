@@ -2,6 +2,7 @@ import { abortAllDurableObjects, runDurableObjectAlarm, runInDurableObject } fro
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ServerMessage } from '../../shared/contracts';
+import { GRACE_MS } from '../../shared/world/config';
 import { FAILED_AFTER_MS, RETRY_FOREVER_MS } from '../src/results';
 import type { WorldObject } from '../src/world-object';
 import {
@@ -81,11 +82,8 @@ function finishedOf(m: ServerMessage) {
   return m.payload;
 }
 
-/**
- * Two players walk to the Portal Partners entrance, ready up, and A leaves: a cancelled round
- * (`left`). B gets `game.finished`; both stay connected as participants.
- */
-async function playCancelledRound(stub: Stub) {
+/** Two players walk to Portal Partners and start a round. */
+async function startRound(stub: Stub) {
   const a = newPlayer();
   const b = newPlayer();
   const sa = await joinAs(stub, a);
@@ -100,7 +98,14 @@ async function playCancelledRound(stub: Stub) {
     await s.next('request.accepted', (m) => m.type === 'request.accepted' && m.requestId === 'join');
   }
   for (const s of [sa, sb]) s.send({ type: 'game.ready', requestId: 'ready', payload: { ready: true } });
-  await sb.next('game.state');
+  const started = await sb.next('game.state');
+  if (started.type !== 'game.state') throw new Error('expected game.state');
+  return { a, b, sa, sb, sessionId: started.payload.sessionId };
+}
+
+/** A leaves the room while both sockets stay connected. */
+async function playCancelledRound(stub: Stub) {
+  const { a, b, sa, sb } = await startRound(stub);
   sa.send({ type: 'room.leave', requestId: 'leave', payload: {} });
   const finished = finishedOf(await sb.next('game.finished'));
   expect(finished).toMatchObject({ outcome: 'cancelled', reason: 'left', persistenceStatus: 'pending' });
@@ -159,14 +164,36 @@ describe('result saving', () => {
     });
   });
 
+  it('saves a zero-score cancellation when a disconnected player misses the reconnect window', async () => {
+    const stub = freshWorld();
+    const { a, sa, sb, sessionId } = await startRound(stub);
+    sa.ws.close(1000, 'gone');
+    await sb.next('player.connection', (m) => m.type === 'player.connection' &&
+      m.payload.playerId === a && !m.payload.connected);
+    const finished = finishedOf(await sb.next('game.finished', undefined, GRACE_MS + 5_000));
+    expect(finished).toMatchObject({ sessionId, outcome: 'cancelled', score: 0, reason: 'disconnected' });
+    await sb.next('result.saved');
+    expect(fake.recordCalls()).toEqual([expect.objectContaining({
+      session_id: sessionId,
+      game_type: 'portal-partners',
+      outcome: 'cancelled',
+      score: 0,
+      cancel_reason: 'disconnected',
+    })]);
+  }, GRACE_MS + 10_000);
+
   it('retries after 5 s, then 30 s, and saves on the third attempt', async () => {
     const stub = freshWorld();
     const clock = await fakeClock(stub);
     const t0 = clock.t;
     fake.resultsDown = true;
+    const logs = vi.spyOn(console, 'log');
     const { sa, sb, sessionId } = await playCancelledRound(stub);
 
     await vi.waitFor(async () => expect((await rows(stub))[0]?.attempts).toBe(1));
+    expect(logs.mock.calls).toContainEqual([
+      JSON.stringify({ event: 'result.save_failed', playerId: null, code: 'SERVICE_UNAVAILABLE', gameType: 'portal-partners' }),
+    ]);
     expect(await alarmAt(stub)).toBe(t0 + 5_000);
 
     clock.t = t0 + 5_000;
