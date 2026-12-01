@@ -254,3 +254,58 @@ test("online game views retain authoritative Cafe, Rescue and Train state", () =
   assert.equal(view.trainStep, 1);
   assert.equal(historyRow({ gameType: "tiny-train-team" }).game, "Tiny Train Team");
 });
+
+// A fake clock so timed messages can be tested without real waiting.
+function fakeTimers() {
+  let now = 0, nextId = 1;
+  const pending = new Map();
+  return {
+    setTimeout(fn, ms) { const id = nextId++; pending.set(id, { at: now + ms, fn }); return id; },
+    clearTimeout(id) { pending.delete(id); },
+    advance(ms) {
+      now += ms;
+      for (const [id, t] of [...pending]) if (t.at <= now) { pending.delete(id); t.fn(); }
+    },
+    get pending() { return pending.size; },
+  };
+}
+
+test("a timed message shows its text, then hides itself after the duration", () => {
+  const timers = fakeTimers();
+  const el = { textContent: "", hidden: true };
+  const notice = liveState.timedMessage(el, 4000, timers);
+  notice.show("This outline belongs to item 1.");
+  assert.equal(el.textContent, "This outline belongs to item 1.");
+  assert.equal(el.hidden, false);
+  timers.advance(3999);
+  assert.equal(el.hidden, false);
+  timers.advance(1);
+  assert.equal(el.hidden, true);
+  assert.equal(el.textContent, "");
+});
+
+test("a newer timed message replaces the old one and restarts the timer", () => {
+  const timers = fakeTimers();
+  const el = { textContent: "", hidden: true };
+  const notice = liveState.timedMessage(el, 4000, timers);
+  notice.show("First.");
+  timers.advance(3000);
+  notice.show("Second.");
+  timers.advance(3000);
+  assert.equal(el.textContent, "Second.");
+  assert.equal(el.hidden, false);
+  timers.advance(1000);
+  assert.equal(el.hidden, true);
+  assert.equal(timers.pending, 0);
+});
+
+test("clearing a timed message hides it at once and cancels its timer", () => {
+  const timers = fakeTimers();
+  const el = { textContent: "", hidden: true };
+  const notice = liveState.timedMessage(el, 4000, timers);
+  notice.show("Item returned.");
+  notice.clear();
+  assert.equal(el.hidden, true);
+  assert.equal(el.textContent, "");
+  assert.equal(timers.pending, 0);
+});

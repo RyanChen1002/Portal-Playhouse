@@ -209,3 +209,23 @@ export function formatHistoryDate(iso, timeZone) {
   const day = new Intl.DateTimeFormat("en-US", { day: "2-digit", ...options }).format(date);
   return `${month}/${day}/${year}`;
 }
+
+/** Shows short-lived text in `el`, hiding it after `duration` ms; a newer message replaces the old one and restarts the timer. */
+export function timedMessage(el, duration, timers = globalThis) {
+  let timer = null;
+  const clear = () => {
+    timers.clearTimeout(timer);
+    timer = null;
+    el.textContent = "";
+    el.hidden = true;
+  };
+  return {
+    show(text) {
+      timers.clearTimeout(timer);
+      el.textContent = text;
+      el.hidden = false;
+      timer = timers.setTimeout(clear, duration);
+    },
+    clear,
+  };
+}
