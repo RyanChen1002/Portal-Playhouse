@@ -16,7 +16,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 0.3 | 11/30/2026 | After reviewing the result, Adam asked for a larger, slower win pulse: about 3.3 s and 40–50 px, coloured from `--win-gold`. Earlier the same day (0.2): Adam approved the design; linked the plan. (0.1): initial short design: a quick, subtle entrance for result cards, and a gold pulse that settles into a gold border on wins only. |
+| 0.3 | 11/30/2026 | After reviewing the result, Adam asked for a larger, slower win pulse: a single pulse of about 3.3 s reaching 40–50 px, coloured from `--win-gold`. Earlier the same day (0.2): Adam approved the design; linked the plan. (0.1): initial short design: a quick, subtle entrance for result cards, and a gold pulse that settles into a gold border on wins only. |
 
 ## Intent
 
@@ -41,7 +41,7 @@ Adam picked 1 + 2, with the entrance kept subtle and fast.
 ## Design
 
 - **Entrance (all result cards, win, loss, and cancelled):** the backdrop and card fade in over about 150 ms with `ease-out`, and the card rises a few pixels. There is no scale overshoot or bounce. Buttons and focus work immediately; the animation never delays them.
-- **Win pulse (wins only):** a soft gold glow spreads from the card's edge three times over roughly 3.3 s, reaching well beyond the card's edge (about 40–50 px), then settles into a thin, steady gold border that stays while the card is open. Gold is used because it contrasts with all five game accent colours; green would clash with the teal game.
+- **Win pulse (wins only):** a soft gold glow spreads once from the card's edge over roughly 3.3 s, reaching well beyond the card's edge (about 40–50 px), then settles into a thin, steady gold border that stays while the card is open. Gold is used because it contrasts with all five game accent colours; green would clash with the teal game.
 - **Reduced motion:** with `prefers-reduced-motion: reduce`, there is no entrance or pulse. Win cards show only the static gold border.
 - **Scope:** result cards only. The practice `#game-cover` is reused for the intro and pause menus, so the classes must be removed whenever it shows something other than a result.
 - **Hooks:** add an `is-result` class, plus `is-win` on wins, to the practice result cover (`ui.js`) and the online `.live-result` cover (`live.js`). All styling goes in one block in `frontend/games/games.css`.
