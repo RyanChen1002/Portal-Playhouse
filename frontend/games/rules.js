@@ -23,16 +23,21 @@ export function targets(s){
  }
 }
 export const near=(p,t,r=1.9)=>Math.hypot(p.x-t.x,p.z-t.z)<=r;
+// Furniture boxes per game (centre and half-extents), matching the server's PORTAL_/CAFE_/TRAIN_/PUW_FURNITURE.
+export const arenaFurniture={
+ portal:[{x:-8.4,z:4.8,w:1.5,d:.85},{x:8.4,z:4.8,w:1.05,d:1.05}],
+ cafe:[...[-7,-3,2,7].map(x=>({x,z:-5,w:1.7,d:1.1})),{x:6,z:4,w:1.8,d:.9},{x:-7,z:4,w:.8,d:.8},{x:-9.2,z:5.7,w:.9,d:1.7}],
+ train:[{x:8.2,z:5.3,w:1.4,d:.75}],
+ workshop:[{x:-8.2,z:5.2,w:1.7,d:.9},{x:8.2,z:5.2,w:1.4,d:.85}],
+};
+export const insideFurniture=(id,p)=>(arenaFurniture[id]||[]).some(o=>Math.abs(p.x-o.x)<o.w&&Math.abs(p.z-o.z)<o.d);
 export function bridgeOpen(s){return s.latched||s.players.some(p=>near(p,{x:-5,z:3},1.3));}
 export function move(s,dx,dz,dt){
  if(s.status!=='playing'||!Number.isFinite(dt)||dt<=0)return;
  const len=Math.hypot(dx,dz);if(!len)return;const p=s.players[s.active],speed=s.carrySofa?2.4:4;
  const advance=(axis,d)=>{const candidate={...p,[axis]:p[axis]+d};if(Math.abs(candidate.x)>9.6||Math.abs(candidate.z)>7.7)return;
   if(s.id==='portal'&&Math.abs(candidate.z)<1.25&&(!bridgeOpen(s)||Math.abs(candidate.x)>1.2))return;
-  if(s.id==='cafe'){
-   const furniture=[...[-7,-3,2,7].map(x=>({x,z:-5,w:1.7,d:1.1})),{x:6,z:4,w:1.8,d:.9},{x:-7,z:4,w:.8,d:.8}];
-   if(furniture.some(o=>Math.abs(candidate.x-o.x)<o.w&&Math.abs(candidate.z-o.z)<o.d))return;
-  }
+  if(insideFurniture(s.id,candidate))return;
   if(s.id==='rescue') {const halfX=s.carrySofa?(s.rotation%2?.7:2):.35,halfZ=s.carrySofa?(s.rotation%2?2:.7):.35;if(Math.abs(candidate.x)<halfX+.25&&Math.abs(candidate.z)+halfZ>1.45)return;if(Math.abs(candidate.x)+halfX>10||Math.abs(candidate.z)+halfZ>8)return;}
   p[axis]=candidate[axis];
  };

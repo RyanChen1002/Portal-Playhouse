@@ -43,3 +43,14 @@ test('rescue starts both teammates on the pickup side and sofa needs turning',()
 test('cafe counters block walking but stay reachable for interaction',()=>{
  const s=createSession('cafe');s.players[0].x=-7;s.players[0].z=-3.5;for(let i=0;i<10;i++)move(s,0,-1,.1);assert.ok(s.players[0].z>-4.1);assert.equal(act(s,'salad'),true);
 });
+test('portal furniture blocks practice movement',()=>{
+ const s=createSession('portal');s.players[0]={x:-6.5,z:4.8,held:null};move(s,-1,0,1);assert.ok(s.players[0].x>=-6.9,'left block');
+ s.players[0]={x:7,z:4.8,held:null};move(s,1,0,1);assert.ok(s.players[0].x<=7.35,'right pedestal');
+});
+test('cafe, train and workshop furniture by the spawns blocks practice movement',()=>{
+ const go=(id,x,z,dx)=>{const s=createSession(id);s.players[0]={x,z,held:null};move(s,dx,0,1);return s.players[0].x;};
+ assert.ok(go('cafe',-7.6,5.7,-1)>=-8.3,'cafe plate cabinet');
+ assert.ok(go('train',6.5,5.3,1)<=6.8,'train station cabinet');
+ assert.ok(go('workshop',-6,5.2,-1)>=-6.5,'workshop left cabinet');
+ assert.ok(go('workshop',6.5,5.2,1)<=6.8,'workshop right cabinet');
+});

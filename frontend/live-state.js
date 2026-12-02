@@ -1,4 +1,5 @@
 // Display projection only. The shared client owns protocol and authoritative state.
+import { insideFurniture } from "./games/rules.js";
 export async function leaveLiveRoom(connection) {
   return connection.state === "connected"
     ? connection.leaveRoom()
@@ -93,7 +94,9 @@ export function portalView(snapshot, previous = null, reset = false) {
     authoritativeBridgeOpen: round?.bridgeOpen ?? false,
   };
 }
-export function advancePortal(p, dx, dz, dt, bridge, freeArena = false, speed = 4) {
+// Online prediction for the open-floor games (Portal, Train, Workshop); only Portal has the bridge gap.
+export function advancePortal(p, dx, dz, dt, bridge, gameId = "portal", speed = 4) {
+  const freeArena = gameId !== "portal";
   const next = { ...p },
     length = Math.hypot(dx, dz);
   if (!length) return next;
@@ -112,6 +115,7 @@ export function advancePortal(p, dx, dz, dt, bridge, freeArena = false, speed = 
       (!bridge || Math.abs(candidate.x) > 1.2)
     )
       continue;
+    if (insideFurniture(gameId, candidate)) continue;
     next[axis] = candidate[axis];
   }
   return next;

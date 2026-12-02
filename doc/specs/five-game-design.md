@@ -1,11 +1,12 @@
 # Portal Playhouse Five-Game Design
 
-**Version:** 0.4
+**Version:** 0.5
 
 ## Change History
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.5 | 12/01/2026 | Furniture by the spawns now blocks movement (**Proposal**): Cafe gains a plate cabinet box along the left wall (§4), and Tiny Train Team gains a station cabinet box (§4). Other rules unchanged. |
 | 0.4 | 11/28/2026 | The server side of Playhouse Cafe, Room Rescue and Tiny Train Team is built (status table). Each game's §10 records the decisions the [build plan](../plans/2026-11-28-three-games-backend.md) made where this design was open, and notes found during the build. The wording now describes the merged state: the rules are agreed rather than drafts or proposals, and only the frontend is pending. Game rules unchanged. The component contract is now v0.15. |
 | 0.3 | 11/27/2026 | Made the build details concrete for final sign-off: the held win, mistakes as accepted actions (including a Workshop change), state types, messages, rooms, contract additions, Rescue collision and leader handover. Earlier the same day (0.2): fixed four tables, clarified Rescue and Train wording, and documented the proposed shared win rule during disconnects. |
 | 0.1 | 11/25/2026 | Created one review document for all five games. Consolidated the three 11/24 drafts and linked the two merged designs. Game rules unchanged. |
@@ -158,6 +159,7 @@ Furniture collision boxes follow the current practice layout. The values below a
 | Rear counter row | `(-7, -5)`, `(-3, -5)`, `(2, -5)`, `(7, -5)` | 1.7 | 1.1 |
 | Serving counter | `(6, 4)` | 1.8 | 0.9 |
 | Clear-item station | `(-7, 4)` | 0.8 | 0.8 |
+| Plate cabinet (left wall) | `(-9.2, 5.7)` | 0.9 | 1.7 |
 
 The current practice scene renders the clear-item target at `(-7, 4)` as a planter. Proposal: give this interaction a distinct, clearly labeled clearing-station visual in the online Cafe; do not rely on the planter alone to communicate its function. Ryan should review the visual change before frontend implementation.
 
@@ -508,7 +510,7 @@ All positions are `(x, z)` with `y = 0`. The route contains six horizontal segme
 | `supply` | `(-7, 6)` | Pick up one rail if hands are empty |
 | `rotate-track` | No position | Rotate the held rail; no range check |
 
-The train starts at `(-9, 0)`. The station platform is beside the final route marker, centered near `(9, -2)`, with its label at `(9, -3)`. The scene displays six numbered route markers, the rail supply rack, and the station label. No furniture-specific movement blockers are defined in the current Train rules; the engine enforces the arena bounds and movement budget.
+The train starts at `(-9, 0)`. The station platform is beside the final route marker, centered near `(9, -2)`, with its label at `(9, -3)`. The scene displays six numbered route markers, the rail supply rack, and the station label. The station cabinet by the spawns blocks movement (**Proposal**, 12/01/2026): a move whose path passes strictly inside the box centred at `(8.2, 5.3)` with half-extents `1.4 × 0.75` is rejected. The engine enforces the arena bounds and movement budget.
 
 ### 5. Round Rules
 

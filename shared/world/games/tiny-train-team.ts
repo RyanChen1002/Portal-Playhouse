@@ -1,6 +1,7 @@
 import type { GameStateBase, TinyTrainTeamState, Vec3 } from '../../contracts';
 import { TINY_TRAIN_TEAM_TARGETS } from '../../contracts';
 import type { MoveVerdict } from '../movement';
+import { pathHitsFurniture, type FurnitureBox } from './furniture';
 import type { Effect, GameModule, InteractOutcome, RoundView } from './types';
 
 export const TRAIN_ROUND_MS = 120_000;
@@ -12,6 +13,8 @@ export const TRAIN_SPAWNS: readonly [Vec3, Vec3] = [
   { x: 0, y: 0, z: 6 },
 ];
 export const SUPPLY_POINT = { x: -7, z: 6 } as const;
+/** The station cabinet by the right spawn side (Train §4). */
+export const TRAIN_FURNITURE: readonly FurnitureBox[] = [{ x: 8.2, z: 5.3, halfX: 1.4, halfZ: 0.75 }];
 /** The train reaches segment n at startedAt + FIRST_ARRIVAL_MS + SEGMENT_MS * n. */
 export const FIRST_ARRIVAL_MS = 35_000;
 export const SEGMENT_MS = 10_000;
@@ -88,8 +91,8 @@ export const TINY_TRAIN_TEAM: GameModule<TrainState, TrainView> = {
     };
   },
 
-  checkMove(): MoveVerdict {
-    return 'allow';
+  checkMove(_s, _view, _playerId, from, to): MoveVerdict {
+    return pathHitsFurniture(TRAIN_FURNITURE, from, to) ? 'reject' : 'allow';
   },
 
   interact(s, view, playerId, target): InteractOutcome {

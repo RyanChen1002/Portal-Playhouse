@@ -284,7 +284,8 @@ export function furnishRoom(scene, id) {
   sign.position.set(0, 4.9, -8.5);
   scene.add(sign);
 
-  // Per-game visual furniture reinforces identity without entering gameplay bounds.
+  // Per-game furniture reinforces identity. Pieces inside the arena bounds collide: keep them in step with
+  // arenaFurniture in rules.js and the server's *_FURNITURE lists. Room Rescue keeps its floor clear.
   const spec = roomFurnitureSpec(id);
   if (!spec) return;
   if (id === "portal") {
@@ -292,16 +293,11 @@ export function furnishRoom(scene, id) {
     cylinder(8.4, 0.55, 4.8, 0.75, 1.1, "#7696b0");
     cube(8.4, 1.55, 4.8, 1.4, 0.12, 0.8, "#d9e2d2");
   } else if (id === "cafe") {
-    rounded(-8.2, 0.9, 5.7, 2.8, 1.8, 1.2, "#c59572", 0.14);
+    // Plate cabinet runs along the left wall.
+    rounded(-9.2, 0.9, 5.7, 1.2, 1.8, 2.8, "#c59572", 0.14);
     for (let i = 0; i < 3; i++)
-      cylinder(-8.2 + i * 0.8 - 0.8, 1.85, 5.7, 0.38, 0.08, "#fff3db");
-    rounded(8.1, 0.85, 5.8, 2.5, 1.7, 1.1, "#93aa91", 0.14);
-  } else if (id === "rescue") {
-    rounded(-8.2, 0.75, 5.2, 2.8, 1.5, 1.4, "#c49f8d", 0.16);
-    rounded(8.2, 0.55, 5.2, 2.2, 1.1, 1.4, "#a9bca9", 0.14);
-    cube(8.2, 1.22, 5.2, 2.0, 0.14, 1.2, "#e8dbc7");
+      cylinder(-9.2, 1.85, 5.7 + i * 0.8 - 0.8, 0.38, 0.08, "#fff3db");
   } else if (id === "train") {
-    rounded(-8.2, 0.72, 5.2, 2.8, 1.44, 1.1, "#b39a72", 0.13);
     cube(8.2, 0.52, 5.3, 2.2, 1.04, 0.9, "#718b7e");
     cylinder(8.2, 1.45, 5.3, 0.22, 1.7, "#526d63");
   } else if (id === "workshop") {

@@ -25,6 +25,7 @@ export const CAFE_FURNITURE: readonly { x: number; z: number; halfX: number; hal
   { x: 7, z: -5, halfX: 1.7, halfZ: 1.1 },
   { x: 6, z: 4, halfX: 1.8, halfZ: 0.9 },
   { x: -7, z: 4, halfX: 0.8, halfZ: 0.8 },
+  { x: -9.2, z: 5.7, halfX: 0.9, halfZ: 1.7 },
 ];
 export const PREP_MS = 2500;
 export const PREP_RADIUS = 2.4;
