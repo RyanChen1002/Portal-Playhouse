@@ -260,6 +260,12 @@
   background: #f3eef8;
   border: 0;
 }
+/* Keep primary buttons (Ready) on the accent colour; the rule above would
+   otherwise give them a pale background behind their white text. */
+.game-control-row .game-button.is-primary {
+  background: var(--accent);
+  color: white;
+}
 .game-control-row kbd {
   font: 700 11px system-ui;
 }
