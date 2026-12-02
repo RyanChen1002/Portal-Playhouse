@@ -311,6 +311,45 @@
 .game-cover[hidden] {
   display: none;
 }
+/* Result cards: quick, subtle entrance; wins add a gold pulse that settles into a border. */
+.game-cover.is-result {
+  animation: result-fade 150ms ease-out;
+}
+.game-cover.is-result .game-menu {
+  animation: result-rise 150ms ease-out;
+}
+.game-cover.is-win {
+  --win-gold: #e0a83a;
+}
+.game-cover.is-win .game-menu {
+  border: 2px solid var(--win-gold);
+  animation:
+    result-rise 150ms ease-out,
+    win-pulse 3300ms ease-out 150ms 1;
+}
+@keyframes result-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes result-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes win-pulse {
+  from {
+    box-shadow:
+      0 25px 80px #1b143640,
+      0 0 0 0 color-mix(in srgb, var(--win-gold) 70%, transparent);
+  }
+  to {
+    box-shadow:
+      0 25px 80px #1b143640,
+      0 0 12px 48px color-mix(in srgb, var(--win-gold) 0%, transparent);
+  }
+}
 .live-ready{min-width:118px;min-height:44px;font-size:14px!important}
 .live-intro ol{padding-left:20px}
 .game-menu {
@@ -479,6 +518,10 @@
   }
   .game-button:hover {
     transform: none;
+  }
+  .game-cover.is-result,
+  .game-cover.is-result .game-menu {
+    animation: none;
   }
 }
 
