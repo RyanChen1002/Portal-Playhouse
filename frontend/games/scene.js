@@ -1,6 +1,6 @@
 ﻿import * as T from "../vendor/three.module.js";
 import { character, animateCharacter } from "../characters.js";
-import { targets, bridgeOpen, getRoute } from "./practice.js";
+import { targets, bridgeOpen, getRoute, trainDistance } from "./practice.js";
 import { furnishRoom, palettes } from "./environment.js";
 
 export function createStage(host, s, avatar = 0) {
@@ -223,6 +223,8 @@ export function createStage(host, s, avatar = 0) {
   );
   const carried = [null, null];
   let bridge, sofaMesh, train, portalGlow;
+  const trainWheels = [],
+    wheelRadius = 0.28;
   const crystals = [],
     itemMeshes = [],
     railMeshes = [],
@@ -356,10 +358,23 @@ export function createStage(host, s, avatar = 0) {
     cyl(train, 0.7, 0.9, 0, 0.4, 0.8, "#6e9c84");
     box(train, -0.4, 1.3, 0, 0.9, 0.8, 1, "#c8ab68", true);
     box(train, -0.4, 1.8, 0, 1.1, 0.15, 1.2, "#536e62", true);
+    // Each wheel is built upright (local Y = axle), then tipped so the axle
+    // runs across the train; spinning rotation.y then rolls it forward.
     for (const side of [-1, 1])
       for (const x of [-0.55, 0.55]) {
-        const wh = cyl(train, x, 0.3, side * 0.55, 0.28, 0.12, "#485d56");
-        wh.rotation.x = Math.PI / 2;
+        const wheel = new T.Group();
+        wheel.position.set(x, 0.3, side * 0.55);
+        wheel.rotation.x = Math.PI / 2;
+        train.add(wheel);
+        cyl(wheel, 0, 0, 0, wheelRadius, 0.12, "#485d56");
+        for (const face of [-1, 1]) {
+          const y = face * 0.065;
+          for (let k = 0; k < 3; k++)
+            box(wheel, 0, y, 0, 0.46, 0.015, 0.05, "#d8bd7a").rotation.y =
+              (k * Math.PI) / 3;
+          cyl(wheel, 0, y, 0, 0.08, 0.03, "#c8ab68");
+        }
+        trainWheels.push(wheel);
       }
     const end = route.at(-1);
     box(scene, end.x, 0.2, end.z - 2, 2, 0.4, 2, "#b0b99d");
@@ -561,9 +576,12 @@ export function createStage(host, s, avatar = 0) {
           from.z + (to.z - from.z) * mix,
         );
         train.rotation.y = -Math.atan2(to.z - from.z, to.x - from.x);
-        train.children.forEach((m, i) => {
-          if (i > 3) m.rotation.z = -time * 3;
-        });
+        // Roll without slipping: angle = distance / radius. The train's own
+        // movement is enough motion, so reduced motion keeps the wheels still.
+        const roll = reduceMotion
+          ? 0
+          : -trainDistance(points, progress) / wheelRadius;
+        trainWheels.forEach((w) => (w.rotation.y = roll));
       }
       if (gearMeshes.length) {
         gearMeshes.forEach(
