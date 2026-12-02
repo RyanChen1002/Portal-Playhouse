@@ -213,6 +213,17 @@ export const getRoute = (s) =>
   s.id !== "train" || (s.level || 1) === 1
     ? base.route
     : paths[s.level].map(([x, z, rotation]) => ({ x, z, rotation }));
+// Path length covered at `progress` (segment index plus fraction) along
+// `points`; drives the train's wheel rotation in the scene.
+export function trainDistance(points, progress) {
+  let distance = 0;
+  for (let i = 0; i + 1 < points.length && i < progress; i++) {
+    const a = points[i],
+      b = points[i + 1];
+    distance += Math.hypot(b.x - a.x, b.z - a.z) * Math.min(1, progress - i);
+  }
+  return distance;
+}
 const extended = (s) => s.id !== "portal" && s.level > 1;
 const fail = (s, message) => {
   s.message = message;
