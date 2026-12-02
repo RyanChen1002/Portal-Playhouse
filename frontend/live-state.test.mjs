@@ -214,7 +214,7 @@ test("Workshop projects server gear targets, sockets and carried cables", () => 
   assert.deepEqual(view.gears, [2, 0, 1]);
   assert.deepEqual(view.config, { gears: [2, 3, 1], sockets: [1, 2, 0] });
   assert.equal(view.players[view.active].held, "cable-2");
-  assert.ok(Math.abs(advancePortal({ x: 4, z: 1.3 }, 0, -1, 0.1, false, true).z - 0.9) < 1e-9);
+  assert.ok(Math.abs(advancePortal({ x: 4, z: 1.3 }, 0, -1, 0.1, false, "workshop").z - 0.9) < 1e-9);
 });
 
 test("Workshop server errors are not reported as a player leaving", () => {
@@ -308,4 +308,16 @@ test("clearing a timed message hides it at once and cancels its timer", () => {
   assert.equal(el.hidden, true);
   assert.equal(el.textContent, "");
   assert.equal(timers.pending, 0);
+});
+
+test("live Portal prediction stops at furniture; other arenas are unaffected", () => {
+  assert.equal(advancePortal({ x: -6.88, z: 4.8 }, -1, 0, 0.1, false).x, -6.88);
+  assert.equal(advancePortal({ x: 7.37, z: 4.8 }, 1, 0, 0.1, false).x, 7.37);
+  assert.ok(Math.abs(advancePortal({ x: -6.88, z: 4.8 }, -1, 0, 0.1, false, "train").x + 7.28) < 1e-9);
+});
+
+test("live Train and Workshop prediction stops at their furniture", () => {
+  assert.equal(advancePortal({ x: 6.78, z: 5.3 }, 1, 0, 0.1, false, "train").x, 6.78);
+  assert.equal(advancePortal({ x: -6.48, z: 5.2 }, -1, 0, 0.1, false, "workshop").x, -6.48);
+  assert.equal(advancePortal({ x: 6.78, z: 5.2 }, 1, 0, 0.1, false, "workshop").x, 6.78);
 });

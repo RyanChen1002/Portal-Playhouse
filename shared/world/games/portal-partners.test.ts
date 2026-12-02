@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Vec3 } from '../../contracts';
-import { PORTAL_PARTNERS as M, setBack, type PPState } from './portal-partners';
+import { PORTAL_FURNITURE, PORTAL_PARTNERS as M, setBack, type PPState } from './portal-partners';
 import type { RoundView } from './types';
 
 const v = (x: number, z: number, y = 0): Vec3 => ({ x, y, z });
@@ -50,6 +50,21 @@ describe('Portal Partners module', () => {
     expect(M.view(s, view).bridgeOpen).toBe(true);
     expect(M.checkMove(s, view, 'b', v(0, 2), v(0, 0))).toBe('allow');
     expect(M.checkMove(s, view, 'b', v(3, 2), v(3, 0))).toBe('reject');
+  });
+
+  it('furniture boxes match the arena layout', () => {
+    expect(PORTAL_FURNITURE).toEqual([
+      { x: -8.4, z: 4.8, halfX: 1.5, halfZ: 0.85 },
+      { x: 8.4, z: 4.8, halfX: 1.05, halfZ: 1.05 },
+    ]);
+  });
+
+  it('checkMove rejects a path through furniture and allows one along its edge', () => {
+    const s = fresh();
+    const view = viewOf(v(-3, 6), far);
+    expect(M.checkMove(s, view, 'a', v(-6.5, 4.8), v(-7.5, 4.8))).toBe('reject');
+    expect(M.checkMove(s, view, 'a', v(7, 4.8), v(8, 4.8))).toBe('reject');
+    expect(M.checkMove(s, view, 'a', v(-6.8, 6), v(-6.8, 3.5))).toBe('allow');
   });
 
   it('lever latches', () => {

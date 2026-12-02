@@ -1,8 +1,8 @@
 # Power-Up Workshop Design: Real-Time Rules on the Game Framework
 
-**Version:** 0.3
+**Version:** 0.4
 
-**Date:** 11/24/2026
+**Date:** 12/01/2026
 
 **Author:** Adam (backend lead), drafted with Claude Code using Superpowers brainstorming
 
@@ -18,6 +18,7 @@ Labels: **Decided** means Adam decided it in brainstorming on 11/24/2026. **Prop
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.4 | 12/01/2026 | The two cabinets by the spawns now block movement (**Proposal**); `checkMove` rejects a path through them. Other rules unchanged. |
 | 0.3 | 11/27/2026 | Noted the changes from the [five-game design](five-game-design.md#shared-rules) v0.3: a wrong cable is now an accepted action, the state gains `feedback`, and a win is held while a player is disconnected. The rules below are otherwise unchanged. |
 | 0.2 | 11/24/2026 | Adam approved the design; linked the plan. Earlier the same day (0.1): initial design: Power-Up Workshop as the second game module; either player can do any step; the five practice combinations rotate round by round; hook exceptions are contained before this module is added. |
 
@@ -85,7 +86,7 @@ This answers, for this game only, the initial spec §8 open question "whether re
 
 The room ID is `workshop`, matching the practice room's ID (**Proposal**).
 
-Movement has no obstacles: `checkMove` always allows. The engine's arena bounds and movement budget apply as for every game.
+Movement is blocked only by the two cabinets by the spawns (**Proposal**, 12/01/2026): `checkMove` rejects a path that passes strictly inside the box at `(-8.2, 5.2)` with half-extents `1.7 × 0.9`, or the box at `(8.2, 5.2)` with half-extents `1.4 × 0.85`. The engine's arena bounds and movement budget apply as for every game.
 
 ### 4.2 Machine layout
 

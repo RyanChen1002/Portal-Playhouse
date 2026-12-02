@@ -821,7 +821,7 @@ function frame(now) {
         move(prediction, dx, dz, dt);
         candidate = prediction.players[view.active];
       } else {
-        candidate = advancePortal(p, dx, dz, dt, view.authoritativeBridgeOpen, view.id !== "portal");
+        candidate = advancePortal(p, dx, dz, dt, view.authoritativeBridgeOpen, view.id);
       }
       Object.assign(p, candidate);
       connection.sendMove({ x: p.x, y: 0, z: p.z }, Math.atan2(dx, dz));

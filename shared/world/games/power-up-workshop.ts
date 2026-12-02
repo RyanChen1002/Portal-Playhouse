@@ -1,5 +1,6 @@
 import type { GameStateBase, PowerUpWorkshopState, Vec3 } from '../../contracts';
 import { POWER_UP_WORKSHOP_TARGETS } from '../../contracts';
+import { pathHitsFurniture, type FurnitureBox } from './furniture';
 import type { GameModule, InteractOutcome, RoundView } from './types';
 
 export const PUW_ROUND_MS = 180_000;
@@ -13,6 +14,11 @@ export const SOCKET_POINTS = [{ x: -6, z: -2 }, { x: 0, z: -2 }, { x: 6, z: -2 }
 export const CABLE_POINTS = [{ x: -6, z: 1 }, { x: 0, z: 1 }, { x: 6, z: 1 }] as const;
 export const POWER_RIGHT = { x: 4, z: 5 } as const;
 export const POWER_LEFT = { x: -4, z: 5 } as const;
+/** The two cabinets by the spawns: centre and half-extents. */
+export const PUW_FURNITURE: readonly FurnitureBox[] = [
+  { x: -8.2, z: 5.2, halfX: 1.7, halfZ: 0.9 },
+  { x: 8.2, z: 5.2, halfX: 1.4, halfZ: 0.85 },
+];
 
 /** Gear targets and the cable each socket needs (0 = A, 1 = B, 2 = C), per level 1..5. */
 export const LEVELS: readonly { gearTargets: [number, number, number]; socketCables: [number, number, number] }[] = [
@@ -83,7 +89,7 @@ export const POWER_UP_WORKSHOP: GameModule<PUWState, PUWView> = {
     };
   },
 
-  checkMove: () => 'allow',
+  checkMove: (_s, _view, _playerId, from, to) => (pathHitsFurniture(PUW_FURNITURE, from, to) ? 'reject' : 'allow'),
 
   interact(s, view, playerId, target): InteractOutcome {
     const point = targetPoint(target);

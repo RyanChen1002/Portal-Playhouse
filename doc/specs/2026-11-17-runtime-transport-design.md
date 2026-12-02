@@ -1,8 +1,8 @@
 # Runtime Design: Cloudflare Durable Objects World, Rooms, and Portal Partners
 
-**Version:** 0.4
+**Version:** 0.5
 
-**Date:** 11/23/2026
+**Date:** 12/01/2026
 
 **Author:** Adam (backend lead), drafted with Claude Code using Superpowers brainstorming
 
@@ -20,6 +20,7 @@ Labels used below: **Decided** means Adam decided it in brainstorming on 11/17/2
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.5 | 12/01/2026 | §6.2: the lavender block and pedestal table by the spawns now block movement (rejected by the server and stopped in the client's prediction), as in the Cafe. Other rules unchanged. |
 | 0.4 | 11/24/2026 | Formatting only: header date now matches the latest history entry. On 11/23/2026 (0.4): added a note at §7 that the game framework design supersedes it for results storage (one shared results table and `record_game_result`). Nothing else changed. |
 | 0.3 | 11/22/2026 | Status updated: merged in PR #22, with a link to the plan. Added a scope note: the other four games are now release scope and need their own designs on this runtime, with pointers in §1, §2, and §12. The design itself is unchanged. |
 | 0.2 | 11/18/2026 | After the whole-branch review: §8.2 table now matches the built wire shapes (`world.snapshot`, `room.snapshot`, `player.left` reasons) and gains client notes on missed outcomes, late `failed` results, and close codes; §5.2 says a key set that never loaded gives `SERVICE_UNAVAILABLE`, and the client reports why a connection closed (`closeReason`); §7.3 notes that a permanently rejected result keeps retrying every 10 minutes; §12 renumbered, with a new item on spawn facing at round start. |
@@ -207,6 +208,7 @@ Coordinates are in the arena space used by `rules.js`.
 | --- | --- | --- |
 | Spawn points | Player 1 at (-3, 6), player 2 at (0, 6), in join order | Set when the round starts |
 | Bounds | `|x| ≤ 9.6`, `|z| ≤ 7.7` | Moves outside are rejected |
+| Furniture | Block at (-8.4, 4.8), half-extents 1.5 × 0.85; pedestal table at (8.4, 4.8), half-extents 1.05 × 1.05 | A move whose path passes strictly inside a box is rejected (**Proposal**, 12/01/2026) |
 | Bridge gap | `|z| < 1.25` | Crossable only while the bridge is open, and only within `|x| ≤ 1.2` |
 | Pressure plate | (-5, 3) | The bridge is open while any player's accepted position is within 1.3 of the plate, including a disconnected player's character. If the bridge closes while a player is in the gap, that player is sent back to the side they came from (below) |
 | Lever | (2, -4) | Interacting latches the bridge open for the rest of the round |

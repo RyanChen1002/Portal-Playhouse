@@ -105,6 +105,7 @@ describe('Playhouse Cafe module', () => {
       { x: 7, z: -5, halfX: 1.7, halfZ: 1.1 },
       { x: 6, z: 4, halfX: 1.8, halfZ: 0.9 },
       { x: -7, z: 4, halfX: 0.8, halfZ: 0.8 },
+      { x: -9.2, z: 5.7, halfX: 0.9, halfZ: 1.7 },
     ]);
     expect(PREP_MS).toBe(2500);
     expect(PREP_RADIUS).toBe(2.4);
@@ -321,6 +322,8 @@ describe('Playhouse Cafe module', () => {
   it('checkMove rejects a path through furniture and allows one along its edge', () => {
     const s = fresh();
     const view = viewAt({});
+    // Into the plate cabinet by the left wall.
+    expect(M.checkMove(s, view, 'a', v(-7.9, 5.7), v(-8.5, 5.7))).toBe('reject');
     // Through the board's box (centre (2, -5)).
     expect(M.checkMove(s, view, 'a', v(0, -3), v(4, -7))).toBe('reject');
     // Ending just inside the serving counter.
