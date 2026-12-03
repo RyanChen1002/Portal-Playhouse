@@ -1,10 +1,12 @@
 # Portal Playhouse
 
+[Play Portal Playhouse on the production site](https://portal-playhouse-prod.vercel.app/)
+
 ## Change History
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 0.8 | 12/02/2026 | Launch: the first release is live in production. Updated Project status (all five games online, with the production link), renamed Planned first release to First release, removed the Selected services note that production was not configured, and renamed the preview's entry choice to **Explore offline practice**. |
+| 0.9 | 12/02/2026 | Moved the official site link to the top and clarified local setup. Earlier that day (0.8): recorded the production launch, five online games, and offline practice. |
 | 0.7 | 11/23/2026 | Selected services: the frontend uses static ES modules, with esbuild bundling the shared client; no frontend framework (confirmed by Ryan). |
 | 0.6 | 11/22/2026 | First release now ships all five games playable in real time, instead of one. Updated Project status (lobby and Portal Partners work over the runtime; the other four games are offline practice; the hosted two-account test passed), Planned first release, and Selected services (Cloudflare runtime). Added the runtime design, game ideas, and Cloudflare checklist to the repository links. |
 | 0.5 | 11/21/2026 | Added the load-check command (`scripts/load-check.ts`) and noted its manual hosted mode. |
@@ -22,7 +24,7 @@ A browser-based multiplayer 3D world where players explore connected rooms and p
 
 ## Project status
 
-**Launched.** The first release went live in production on 12/02/2026: **[portal-playhouse-prod.vercel.app](https://portal-playhouse-prod.vercel.app)**.
+**Launched.** The first release went live in production on 12/02/2026.
 
 Accounts, profiles, the shared 3D lobby, and all five games work in real time, with two players on separate computers: Portal Partners, Playhouse Cafe, Room Rescue, Tiny Train Team, and Power-Up Workshop. The frontend connects through the shared client to the Cloudflare runtime, which verifies Supabase sign-in, runs the world and the games, and saves results to Supabase. Offline practice versions, where one person controls both teammates and nothing is saved, remain available from the welcome screen.
 
@@ -53,7 +55,7 @@ npm run test:integration   # integration tests: real client, local runtime and l
 
 The integration tests start the local runtime (the Worker and its World Durable Object, from `runtime/wrangler.jsonc`) themselves, against the local stack, so nothing else needs to be running.
 
-To run the runtime by hand for local frontend work, copy `runtime/.dev.vars.example` to `runtime/.dev.vars`, fill in the local secret key from `npx supabase status`, and run `npm run runtime:dev`. The client's `runtimeUrl` is then `ws://127.0.0.1:8787/connect`, and connections are accepted only from `http://127.0.0.1:4173` and `http://localhost:4173`.
+To run the Worker locally, copy `runtime/.dev.vars.example` to `runtime/.dev.vars`, fill in the local secret key from `npx supabase status`, and run `npm run runtime:dev`. The local WebSocket URL is `ws://127.0.0.1:8787/connect`, and the Worker accepts connections from `http://127.0.0.1:4173` and `http://localhost:4173`. The browser preview uses hosted development services by default. To test against the local stack, configure the browser client with the local Supabase URL and publishable key and this WebSocket URL.
 
 To measure load (message rates, move delay, and the free-tier projection for 2 and 16 players), run `npx tsx scripts/load-check.ts` with the local stack running. It takes about 4 minutes; add `--duration 5` for a quick run. See the [load check](doc/checklists/cloudflare-hosted-setup.md#load-check) for options, hosted dev, and recording results.
 
@@ -61,7 +63,7 @@ Stop the stack with `npx supabase stop`. All tests and scripts target the local 
 
 ## Try the frontend preview
 
-Run `node tools/preview-server.cjs` from the repository root, then open http://127.0.0.1:4173 and choose **Explore offline practice**. No installation or credentials are needed for the visual preview. Use Node 22 to match the backend toolchain.
+Use Node 22. From the repository root, run `npm ci` to install the browser client build dependencies, then run `node tools/preview-server.cjs`. Open [the local preview](http://127.0.0.1:4173/). Choose **Explore offline practice** to play without an account, or sign in with a development account to play online.
 
 See the [frontend guide](frontend/README.md) for controls.
 
