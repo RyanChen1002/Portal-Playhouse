@@ -21,6 +21,11 @@ export const CRYSTAL_B = { x: 6, z: -5 } as const;
 export const EXIT = { x: 0, z: -7 } as const;
 export const EXIT_RADIUS = 2.3;
 export const INTERACT_RADIUS = 1.9;
+/** Furniture boxes in the X/Z plane near the spawns: centre and half-extents (runtime design §6.2). */
+export const PORTAL_FURNITURE: readonly { x: number; z: number; halfX: number; halfZ: number }[] = [
+  { x: -8.4, z: 4.8, halfX: 1.5, halfZ: 0.85 },
+  { x: 8.4, z: 4.8, halfX: 1.05, halfZ: 1.05 },
+];
 
 const SAMPLE_STEP = 0.1;
 
@@ -86,6 +91,7 @@ export const PORTAL_PARTNERS: GameModule<PPState, PPView> = {
       const x = from.x + (to.x - from.x) * t;
       const z = from.z + (to.z - from.z) * t;
       if (Math.abs(z) < ARENA_GAP_HALF_Z && (!open || Math.abs(x) > ARENA_BRIDGE_HALF_X)) return 'reject';
+      if (PORTAL_FURNITURE.some((b) => Math.abs(x - b.x) < b.halfX && Math.abs(z - b.z) < b.halfZ)) return 'reject';
     }
     return 'allow';
   },

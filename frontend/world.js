@@ -181,7 +181,8 @@ function buildRoom(r){
  for(let i=0;i<3;i++){box(scene,-3.8,.3+i*.6,-2.4,.8,.06,1.6,0xc6ad88);for(let n=0;n<5;n++)box(scene,-3.8,.53+i*.6,-3+n*.28,.4,.4,.18,colors[n]);}solid(-3.8,-2.4,.8,1.6);
  if(r.id==='portal'){for(const x of [-1.8,.2]){cylinder(scene,x,.35,-2,.45,.7,0xafd0bd);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.4),material(0x85c8bc));gem.position.set(x,1,-2);scene.add(gem);solid(x,-2,.9,.9);}for(let z=0;z<1.5;z+=.3)box(scene,-1,.2,z,2,.12,.24,0xc6a278);}
  if(r.id==='cafe'){softBox(scene,-1.5,.6,-2.7,3,1.2,1.2,0x9fbaa5);solid(-1.5,-2.7,3,1.2);for(let i=0;i<3;i++){cylinder(scene,-2.4+i*.8,1.26,-2.7,.23,.08,0xfff5df);sphere(scene,-2.4+i*.8,1.4,-2.7,.16,0xd99e6c);}cylinder(scene,-2,.65,.2,.7,.1,0xd9c5a0);solid(-2,.2,1.4,1.4);officeChair(-2,1.6,tint);}
- if(r.id==='rescue'){for(const [x,z]of[[-2,-2],[-1,-2],[-2,-.9]]){softBox(scene,x,.45,z,.8,.9,.8,0xd0b08b);solid(x,z,.8,.8);}cylinder(scene,-2,.65,1,.6,.1,0xe4cfac);plant(-3,2.7);}
+ // Crates and table sit toward the back wall and the planter in the entrance corner, keeping the side doorway (local z≈1.2–2.8) clear.
+ if(r.id==='rescue'){for(const [x,z]of[[-2,-3.2],[-1,-3.2],[-2,-2.1]]){softBox(scene,x,.45,z,.8,.9,.8,0xd0b08b);solid(x,z,.8,.8);}cylinder(scene,-2,.65,-.2,.6,.1,0xe4cfac);solid(-2,-.2,1.2,1.2);plant(-3.5,3.7);}
  if(r.id==='train'){for(let x=-2.8;x<1;x+=.3)box(scene,x,.25,-2,.12,.1,1,0xab8d65);for(const z of [-2.35,-1.65])box(scene,-1,.3,z,3.8,.08,.06,0x6b8279);softBox(scene,-1,.65,-2,1.5,.6,.8,0x6eaa95);softBox(scene,-1.5,1.1,-2,.6,.5,.8,0xe0bf6d);solid(-1,-2,3.8,1);}
  if(r.id==='workshop'){desk(-1.5,-2);officeChair(-1.5,-.6,tint);softBox(scene,-2,1.4,2,1.1,.16,.3,0x7bc3b1,.04);softBox(scene,-2,1.4,2,.3,.16,1.1,0x7bc3b1,.04);solid(-2,2,1.8,.5);}
  scene=root;buildTransform=null;makeBoard(r);
@@ -237,6 +238,9 @@ function buildWalkway(r){
   softBox(path,x,1.15,z,1.55,.22,.34,0x417c7d,.05);softBox(path,x,1.15,z,.34,.22,1.55,shade,.05);
   cylinder(path,x,.3,z,.72,.35,0x3d5960);
  }
+ // Each accent blocks movement over its footprint, like the other lobby furniture.
+ const footprint={portal:[1.56,1.56],cafe:[2.05,1.3],rescue:[1.9,1.6],train:[.7,.65]}[r.id]||[1.55,1.55];
+ buildTransform={cx:0,cz:0,rotation:r.rotation};solid(x,z,...footprint);buildTransform=null;
 }
 function buildFountain(){
  const basin=cylinder(scene,0,.34,0,1.65,.55,0x436c72);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GameType, Vec3 } from '../../contracts';
 import { POWER_UP_WORKSHOP_TARGETS } from '../../contracts';
-import { POWER_UP_WORKSHOP as M, type PUWState } from './power-up-workshop';
+import { POWER_UP_WORKSHOP as M, PUW_FURNITURE, type PUWState } from './power-up-workshop';
 import type { InteractOutcome, RoundView } from './types';
 
 const v = (x: number, z: number, y = 0): Vec3 => ({ x, y, z });
@@ -53,6 +53,17 @@ describe('Power-Up Workshop module', () => {
     expect(M.disconnect).toEqual({ duringGrace: 'keepRunning', onExpiry: 'cancel' });
     expect(M.targets).toEqual(POWER_UP_WORKSHOP_TARGETS);
     expect(M.checkMove(fresh(), viewAt(v(0, 0), v(1, 1)), 'a', v(0, 0), v(3, 3))).toBe('allow');
+  });
+
+  it('checkMove rejects a path through either cabinet by the spawns', () => {
+    expect(PUW_FURNITURE).toEqual([
+      { x: -8.2, z: 5.2, halfX: 1.7, halfZ: 0.9 },
+      { x: 8.2, z: 5.2, halfX: 1.4, halfZ: 0.85 },
+    ]);
+    const view = viewAt(v(-3, 6), v(0, 6));
+    expect(M.checkMove(fresh(), view, 'a', v(-6, 5.2), v(-7, 5.2))).toBe('reject');
+    expect(M.checkMove(fresh(), view, 'a', v(6.5, 5.2), v(7.2, 5.2))).toBe('reject');
+    expect(M.checkMove(fresh(), view, 'a', v(-6.4, 4), v(-6.4, 7))).toBe('allow');
   });
 
   it('start rotates the level and uses the design table', () => {

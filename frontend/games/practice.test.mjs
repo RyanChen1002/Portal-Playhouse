@@ -10,6 +10,7 @@ import {
   getRoute,
   levelCount,
   nextMove,
+  trainDistance,
 } from "./practice.js";
 function at(s, id) {
   const t = targets(s).find((t) => t.id === id);
@@ -235,4 +236,23 @@ test("workshop level five uses its own gear targets and both power stations", ()
   act(s, "switch");
   assert.equal(at(s, "power-right"), true);
   assert.equal(s.status, "won");
+});
+test("train distance follows the route, including a turn and the final point", () => {
+  const points = [{ x: 0, z: 0 }, { x: 3, z: 0 }, { x: 3, z: 4 }];
+  assert.equal(trainDistance(points, 0), 0);
+  assert.equal(trainDistance(points, 0.5), 1.5);
+  assert.equal(trainDistance(points, 1.5), 5);
+  assert.equal(trainDistance(points, 2), 7);
+});
+test("train distance only grows as the train advances on every level's route", () => {
+  for (let level = 1; level <= levelCount("train"); level++) {
+    const route = getRoute(createSession("train", level));
+    const points = [{ x: route[0].x - 3, z: route[0].z }, ...route];
+    let last = -1;
+    for (let p = 0; p <= points.length - 1; p += 0.25) {
+      const d = trainDistance(points, p);
+      assert.ok(d > last, `level ${level} progress ${p}`);
+      last = d;
+    }
+  }
 });

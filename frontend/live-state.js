@@ -1,4 +1,5 @@
 // Display projection only. The shared client owns protocol and authoritative state.
+import { insideFurniture } from "./games/rules.js";
 export async function leaveLiveRoom(connection) {
   return connection.state === "connected"
     ? connection.leaveRoom()
@@ -93,7 +94,9 @@ export function portalView(snapshot, previous = null, reset = false) {
     authoritativeBridgeOpen: round?.bridgeOpen ?? false,
   };
 }
-export function advancePortal(p, dx, dz, dt, bridge, freeArena = false, speed = 4) {
+// Online prediction for the open-floor games (Portal, Train, Workshop); only Portal has the bridge gap.
+export function advancePortal(p, dx, dz, dt, bridge, gameId = "portal", speed = 4) {
+  const freeArena = gameId !== "portal";
   const next = { ...p },
     length = Math.hypot(dx, dz);
   if (!length) return next;
@@ -112,6 +115,7 @@ export function advancePortal(p, dx, dz, dt, bridge, freeArena = false, speed = 
       (!bridge || Math.abs(candidate.x) > 1.2)
     )
       continue;
+    if (insideFurniture(gameId, candidate)) continue;
     next[axis] = candidate[axis];
   }
   return next;
@@ -208,4 +212,24 @@ export function formatHistoryDate(iso, timeZone) {
   const month = new Intl.DateTimeFormat("en-US", { month: "2-digit", ...options }).format(date);
   const day = new Intl.DateTimeFormat("en-US", { day: "2-digit", ...options }).format(date);
   return `${month}/${day}/${year}`;
+}
+
+/** Shows short-lived text in `el`, hiding it after `duration` ms; a newer message replaces the old one and restarts the timer. */
+export function timedMessage(el, duration, timers = globalThis) {
+  let timer = null;
+  const clear = () => {
+    timers.clearTimeout(timer);
+    timer = null;
+    el.textContent = "";
+    el.hidden = true;
+  };
+  return {
+    show(text) {
+      timers.clearTimeout(timer);
+      el.textContent = text;
+      el.hidden = false;
+      timer = timers.setTimeout(clear, duration);
+    },
+    clear,
+  };
 }

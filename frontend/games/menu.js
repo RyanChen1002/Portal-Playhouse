@@ -26,3 +26,10 @@ export function menuTransition(current, action, activeRound) {
   if (action === "menu") return "menu";
   return current;
 }
+
+// Tags a game cover so result styling (entrance, gold win pulse) can target it.
+// outcome: "win" | "loss" | "cancelled" for result cards; null for any other cover.
+export function markResultCover(cover, outcome) {
+  cover.classList.toggle("is-result", outcome != null);
+  cover.classList.toggle("is-win", outcome === "win");
+}

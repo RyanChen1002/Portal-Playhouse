@@ -429,7 +429,7 @@ export class WorldObject extends DurableObject<Env> {
       if (this.resultSaveFailures > 0) this.resultSaveFailures--;
       const r = await server.recordResult(round);
       if (r.error) {
-        log('result.save_failed', { code: r.error.code });
+        log('result.save_failed', { code: r.error.code, gameType: round.gameType });
         const { failedStatusReached } = this.results.markFailed(round.sessionId);
         if (failedStatusReached) {
           this.world.notePersistence(round.sessionId, 'failed');
@@ -554,7 +554,8 @@ function logModuleError(message: string): void {
   console.warn(JSON.stringify({ event: 'module.error', message }));
 }
 
-/** Logs only the player id and the error code; never tokens or payloads. */
-function log(event: string, fields: { playerId?: string | null; code: ErrorCode }): void {
-  console.log(JSON.stringify({ event, playerId: fields.playerId ?? null, code: fields.code }));
+/** Logs diagnostic fields without tokens or payloads. */
+function log(event: string, fields: { playerId?: string | null; code: ErrorCode; gameType?: FinishedRound['gameType'] }): void {
+  const { playerId = null, code, gameType } = fields;
+  console.log(JSON.stringify({ event, playerId, code, gameType }));
 }

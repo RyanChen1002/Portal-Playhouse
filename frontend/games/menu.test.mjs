@@ -35,3 +35,38 @@ test("Escape is handled while the game dialog is open and native cancel is suppr
   assert.equal(cancel.defaultPrevented, true);
   assert.equal(requests, 1);
 });
+
+function fakeCover() {
+  const classes = new Set();
+  return {
+    classes,
+    classList: { toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)) },
+  };
+}
+test("markResultCover marks a win", () => {
+  const cover = fakeCover();
+  menu.markResultCover(cover, "win");
+  assert.deepEqual([...cover.classes].sort(), ["is-result", "is-win"]);
+});
+test("markResultCover marks a loss without gold", () => {
+  const cover = fakeCover();
+  menu.markResultCover(cover, "loss");
+  assert.deepEqual([...cover.classes], ["is-result"]);
+});
+test("markResultCover marks a cancelled round without gold", () => {
+  const cover = fakeCover();
+  menu.markResultCover(cover, "cancelled");
+  assert.deepEqual([...cover.classes], ["is-result"]);
+});
+test("markResultCover replaces a win with a loss", () => {
+  const cover = fakeCover();
+  menu.markResultCover(cover, "win");
+  menu.markResultCover(cover, "loss");
+  assert.deepEqual([...cover.classes], ["is-result"]);
+});
+test("markResultCover clears for non-result covers", () => {
+  const cover = fakeCover();
+  menu.markResultCover(cover, "win");
+  menu.markResultCover(cover, null);
+  assert.deepEqual([...cover.classes], []);
+});

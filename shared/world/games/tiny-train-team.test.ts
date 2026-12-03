@@ -7,6 +7,7 @@ import {
   SEGMENT_MS,
   SUPPLY_POINT,
   TINY_TRAIN_TEAM as M,
+  TRAIN_FURNITURE,
   type TrainState,
 } from './tiny-train-team';
 import type { Effect, InteractOutcome, RoundView } from './types';
@@ -97,6 +98,13 @@ describe('Tiny Train Team module', () => {
     });
     expect(M.score(s)).toBe(0);
     expect(M.checkMove(s, viewAt(), 'a', v(0, 0), v(1, 1))).toBe('allow');
+  });
+
+  it('checkMove rejects a path through the station cabinet and allows one along its edge', () => {
+    expect(TRAIN_FURNITURE).toEqual([{ x: 8.2, z: 5.3, halfX: 1.4, halfZ: 0.75 }]);
+    const s = fresh();
+    expect(M.checkMove(s, viewAt(), 'a', v(6.5, 5.3), v(7.5, 5.3))).toBe('reject');
+    expect(M.checkMove(s, viewAt(), 'a', v(6.7, 4), v(6.7, 7))).toBe('allow');
   });
 
   it('the view is a copy, not the live state', () => {
