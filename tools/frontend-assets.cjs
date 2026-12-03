@@ -11,6 +11,7 @@ const files = [
   "live.js",
   "auth.js",
   "live-state.js",
+  "online-config.js",
   "games/rooms.js",
   "games/ui.js",
   "games/menu.js",

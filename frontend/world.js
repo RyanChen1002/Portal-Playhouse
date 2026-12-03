@@ -73,7 +73,7 @@ window.addEventListener('playhouse-online-state',event=>{
  for(const p of others){let peer=livePeers.get(p.id);if(!peer){const mesh=character(Number(p.avatarId.slice(-2))-1);mesh.position.set(p.position.x,0,p.position.z);scene.add(mesh);peer={mesh};livePeers.set(p.id,peer);}peer.target=p.position;peer.rotation=p.rotation;}
  const tag=document.querySelector('.demo-tag');
  const count=document.querySelector('.world-top .pill:last-child');
- const status='Online dev · '+state;
+ const status='Online play · '+state;
  const occupancy=state+' · '+snapshot.room.players.length+' players in this space';
  if(tag.textContent!==status)tag.textContent=status;
  if(count.textContent!==occupancy)count.textContent=occupancy;
