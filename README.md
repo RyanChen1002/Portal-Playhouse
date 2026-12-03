@@ -4,6 +4,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.8 | 12/02/2026 | Launch: the first release is live in production. Updated Project status (all five games online, with the production link), renamed Planned first release to First release, removed the Selected services note that production was not configured, and renamed the preview's entry choice to **Explore offline practice**. |
 | 0.7 | 11/23/2026 | Selected services: the frontend uses static ES modules, with esbuild bundling the shared client; no frontend framework (confirmed by Ryan). |
 | 0.6 | 11/22/2026 | First release now ships all five games playable in real time, instead of one. Updated Project status (lobby and Portal Partners work over the runtime; the other four games are offline practice; the hosted two-account test passed), Planned first release, and Selected services (Cloudflare runtime). Added the runtime design, game ideas, and Cloudflare checklist to the repository links. |
 | 0.5 | 11/21/2026 | Added the load-check command (`scripts/load-check.ts`) and noted its manual hosted mode. |
@@ -21,7 +22,11 @@ A browser-based multiplayer 3D world where players explore connected rooms and p
 
 ## Project status
 
-Accounts, profiles, the shared 3D lobby, and **Portal Partners** work in real time: the frontend connects through the shared client to the Cloudflare runtime, which verifies Supabase sign-in, runs the world and the game, and saves results to Supabase. The other four games (Playhouse Cafe, Room Rescue, Tiny Train Team, and Power-Up Workshop) are offline practice versions only, with one person controlling both teammates and no saved results. On 11/22/2026, Ryan and Adam played Portal Partners together from two accounts on the hosted dev environment. Reconnects there are not yet tested. Hosted dev setup follows the [hosted Supabase setup checklist](doc/checklists/supabase-hosted-setup.md) and the [Cloudflare hosted setup checklist](doc/checklists/cloudflare-hosted-setup.md).
+**Launched.** The first release went live in production on 12/02/2026: **[portal-playhouse-prod.vercel.app](https://portal-playhouse-prod.vercel.app)**.
+
+Accounts, profiles, the shared 3D lobby, and all five games work in real time, with two players on separate computers: Portal Partners, Playhouse Cafe, Room Rescue, Tiny Train Team, and Power-Up Workshop. The frontend connects through the shared client to the Cloudflare runtime, which verifies Supabase sign-in, runs the world and the games, and saves results to Supabase. Offline practice versions, where one person controls both teammates and nothing is saved, remain available from the welcome screen.
+
+Production and development use separate Vercel, Supabase, and Cloudflare environments. Setup follows the [hosted Supabase setup checklist](doc/checklists/supabase-hosted-setup.md) and the [Cloudflare hosted setup checklist](doc/checklists/cloudflare-hosted-setup.md).
 
 ## Backend development
 
@@ -56,7 +61,7 @@ Stop the stack with `npx supabase stop`. All tests and scripts target the local 
 
 ## Try the frontend preview
 
-Run `node tools/preview-server.cjs` from the repository root, then open http://127.0.0.1:4173 and choose **Explore demo**. No installation or credentials are needed for the visual preview. Use Node 22 to match the backend toolchain.
+Run `node tools/preview-server.cjs` from the repository root, then open http://127.0.0.1:4173 and choose **Explore offline practice**. No installation or credentials are needed for the visual preview. Use Node 22 to match the backend toolchain.
 
 See the [frontend guide](frontend/README.md) for controls.
 
@@ -65,7 +70,7 @@ See the [frontend guide](frontend/README.md) for controls.
 - `shared/` and `supabase/`: Adam's merged backend client, database, and tests.
 - `doc/`: requirements, frontend roadmap, and game ideas.
 
-## Planned first release
+## First release
 
 - Accounts and persistent player profiles with 20 avatar choices.
 - A shared 3D lobby and game rooms with an initial limit of 16 players across the whole world.
@@ -73,7 +78,7 @@ See the [frontend guide](frontend/README.md) for controls.
 - Five cooperative mini-games, each played in real time by two players on separate computers, with participation locked during play: Portal Partners, Playhouse Cafe, Room Rescue, Tiny Train Team, and Power-Up Workshop.
 - Saved game results and personal win totals across all five games.
 
-Portal Partners is built; each other game needs an approved server design first. See the [initial spec](doc/initial-spec.md) for requirements, proposals, and acceptance criteria.
+See the [initial spec](doc/initial-spec.md) for requirements and acceptance criteria, and [future features](doc/future-features.md) for ideas beyond the first release.
 
 ## Selected services
 
@@ -82,7 +87,7 @@ Portal Partners is built; each other game needs an approved server design first.
 - **Cloudflare Workers and Durable Objects:** The authoritative real-time runtime, over WebSocket ([runtime design](doc/specs/2026-11-17-runtime-transport-design.md)).
 - **Environments:** Separate development and production configurations, Supabase environments, and runtime Workers.
 
-These are selected services, not a claim that production deployment is configured. The frontend uses static ES modules, with esbuild bundling the shared client; no frontend framework.
+The frontend uses static ES modules, with esbuild bundling the shared client; no frontend framework.
 
 ## Repository
 
