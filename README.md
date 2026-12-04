@@ -6,6 +6,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.9 | 12/02/2026 | Moved the official site link to the top and clarified local setup. Earlier that day (0.8): recorded the production launch, five online games, and offline practice. |
 | 0.8 | 11/29/2026 | Added the official production website link. |
 | 0.7 | 11/23/2026 | Selected services: the frontend uses static ES modules, with esbuild bundling the shared client; no frontend framework (confirmed by Ryan). |
 | 0.6 | 11/22/2026 | First release now ships all five games playable in real time, instead of one. Updated Project status (lobby and Portal Partners work over the runtime; the other four games are offline practice; the hosted two-account test passed), Planned first release, and Selected services (Cloudflare runtime). Added the runtime design, game ideas, and Cloudflare checklist to the repository links. |
@@ -24,7 +25,11 @@ A browser-based multiplayer 3D world where players explore connected rooms and p
 
 ## Project status
 
-Accounts, profiles, the shared 3D lobby, and **Portal Partners** work in real time: the frontend connects through the shared client to the Cloudflare runtime, which verifies Supabase sign-in, runs the world and the game, and saves results to Supabase. The other four games (Playhouse Cafe, Room Rescue, Tiny Train Team, and Power-Up Workshop) are offline practice versions only, with one person controlling both teammates and no saved results. On 11/22/2026, Ryan and Adam played Portal Partners together from two accounts on the hosted dev environment. Reconnects there are not yet tested. Hosted dev setup follows the [hosted Supabase setup checklist](doc/checklists/supabase-hosted-setup.md) and the [Cloudflare hosted setup checklist](doc/checklists/cloudflare-hosted-setup.md).
+**Launched.** The first release went live in production on 12/02/2026.
+
+Accounts, profiles, the shared 3D lobby, and all five games work in real time, with two players on separate computers: Portal Partners, Playhouse Cafe, Room Rescue, Tiny Train Team, and Power-Up Workshop. The frontend connects through the shared client to the Cloudflare runtime, which verifies Supabase sign-in, runs the world and the games, and saves results to Supabase. Offline practice versions, where one person controls both teammates and nothing is saved, remain available from the welcome screen.
+
+Production and development use separate Vercel, Supabase, and Cloudflare environments. Setup follows the [hosted Supabase setup checklist](doc/checklists/supabase-hosted-setup.md) and the [Cloudflare hosted setup checklist](doc/checklists/cloudflare-hosted-setup.md).
 
 ## Backend development
 
@@ -51,7 +56,7 @@ npm run test:integration   # integration tests: real client, local runtime and l
 
 The integration tests start the local runtime (the Worker and its World Durable Object, from `runtime/wrangler.jsonc`) themselves, against the local stack, so nothing else needs to be running.
 
-To run the runtime by hand for local frontend work, copy `runtime/.dev.vars.example` to `runtime/.dev.vars`, fill in the local secret key from `npx supabase status`, and run `npm run runtime:dev`. The client's `runtimeUrl` is then `ws://127.0.0.1:8787/connect`, and connections are accepted only from `http://127.0.0.1:4173` and `http://localhost:4173`.
+To run the Worker locally, copy `runtime/.dev.vars.example` to `runtime/.dev.vars`, fill in the local secret key from `npx supabase status`, and run `npm run runtime:dev`. The local WebSocket URL is `ws://127.0.0.1:8787/connect`, and the Worker accepts connections from `http://127.0.0.1:4173` and `http://localhost:4173`. The browser preview uses hosted development services by default. To test against the local stack, configure the browser client with the local Supabase URL and publishable key and this WebSocket URL.
 
 To measure load (message rates, move delay, and the free-tier projection for 2 and 16 players), run `npx tsx scripts/load-check.ts` with the local stack running. It takes about 4 minutes; add `--duration 5` for a quick run. See the [load check](doc/checklists/cloudflare-hosted-setup.md#load-check) for options, hosted dev, and recording results.
 
@@ -59,7 +64,7 @@ Stop the stack with `npx supabase stop`. All tests and scripts target the local 
 
 ## Try the frontend preview
 
-Run `node tools/preview-server.cjs` from the repository root, then open http://127.0.0.1:4173 and choose **Explore demo**. No installation or credentials are needed for the visual preview. Use Node 22 to match the backend toolchain.
+Use Node 22. From the repository root, run `npm ci` to install the browser client build dependencies, then run `node tools/preview-server.cjs`. Open [the local preview](http://127.0.0.1:4173/). Choose **Explore offline practice** to play without an account, or sign in with a development account to play online.
 
 See the [frontend guide](frontend/README.md) for controls.
 
@@ -68,7 +73,7 @@ See the [frontend guide](frontend/README.md) for controls.
 - `shared/` and `supabase/`: Adam's merged backend client, database, and tests.
 - `doc/`: requirements, frontend roadmap, and game ideas.
 
-## Planned first release
+## First release
 
 - Accounts and persistent player profiles with 20 avatar choices.
 - A shared 3D lobby and game rooms with an initial limit of 16 players across the whole world.
@@ -76,7 +81,7 @@ See the [frontend guide](frontend/README.md) for controls.
 - Five cooperative mini-games, each played in real time by two players on separate computers, with participation locked during play: Portal Partners, Playhouse Cafe, Room Rescue, Tiny Train Team, and Power-Up Workshop.
 - Saved game results and personal win totals across all five games.
 
-Portal Partners is built; each other game needs an approved server design first. See the [initial spec](doc/initial-spec.md) for requirements, proposals, and acceptance criteria.
+See the [initial spec](doc/initial-spec.md) for requirements and acceptance criteria, and [future features](doc/future-features.md) for ideas beyond the first release.
 
 ## Selected services
 
@@ -85,7 +90,7 @@ Portal Partners is built; each other game needs an approved server design first.
 - **Cloudflare Workers and Durable Objects:** The authoritative real-time runtime, over WebSocket ([runtime design](doc/specs/2026-11-17-runtime-transport-design.md)).
 - **Environments:** Separate development and production configurations, Supabase environments, and runtime Workers.
 
-These are selected services, not a claim that production deployment is configured. The frontend uses static ES modules, with esbuild bundling the shared client; no frontend framework.
+The frontend uses static ES modules, with esbuild bundling the shared client; no frontend framework.
 
 ## Repository
 

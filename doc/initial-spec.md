@@ -1,13 +1,14 @@
 # Portal Playhouse — Initial Specification
 
-**Version:** 0.11
+**Version:** 0.12
 
-**Date:** 11/28/2026
+**Date:** 12/02/2026
 
 ## Change History
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.12 | 12/02/2026 | §8 brought up to date for the launch: all five games are built end to end (server and frontend) with saved results, the first release is live in production, and the project is ready for class-access deployment. Resolved the practice-levels question as shipped (real-time play has one level per game, with Power-Up Workshop rotating its five combinations; offline practice stays in the release). The remaining open items are no longer labeled implementation blockers. No requirements changed. |
 | 0.11 | 11/28/2026 | The server design blocker in §8 is resolved for all five games: Playhouse Cafe, Room Rescue and Tiny Train Team join Portal Partners and Power-Up Workshop in the [five-game design](specs/five-game-design.md), and their server side is built. FR-08 now points to it, and FR-06 says all five games require exactly two players. The practice-levels question stays open for the other games. |
 | 0.10 | 11/24/2026 | Power-Up Workshop's server design is done, so it leaves the §8 blocker for the other four games' designs. The practice-levels question is answered for Power-Up Workshop only (it rotates the five combinations) and stays open for the other games. FR-08's approved designs now include one. |
 | 0.9 | 11/23/2026 | Ryan approved the game framework design: FR-09 and AC-06 now use one shared results table; the §8 blocker for the other four games' designs now asks for a score range instead of a result table. Earlier the same day (0.8): frontend approach confirmed by Ryan: static ES modules, with esbuild bundling the shared client; no frontend framework (FR-12); removed it from the §8 blockers. |
@@ -88,12 +89,15 @@ Vercel serves the UI, Supabase handles Auth and persistence, and one World Durab
 
 ## 8. Course Milestones and Open Decisions
 
-Milestones: review spec/contract -> accounts/profile -> two-user lobby/board/rooms -> Portal Partners/results -> the other four games/results -> 3+ and full-capacity verification -> class-access deployment. Accounts/profile, the lobby, and Portal Partners are built; two accounts played Portal Partners together on the hosted dev environment on 11/22/2026. Insert the course-required midpoint component swap at the actual scheduled point, with agreed additions in each other's components. Dates and swap features remain TBD. Class access is required 1–2 weeks before presentation.
+Milestones: review spec/contract -> accounts/profile -> two-user lobby/board/rooms -> Portal Partners/results -> the other four games/results -> 3+ and full-capacity verification -> class-access deployment. Accounts/profile, the lobby, and all five games are built, each playable in real time by two players with saved results. Two accounts first played Portal Partners together on the hosted dev environment on 11/22/2026. The first release went live in production on 12/02/2026, and the project is ready for class-access deployment. Capacity with games in play is not yet measured (§7). Insert the course-required midpoint component swap at the actual scheduled point, with agreed additions in each other's components. Dates and swap features remain TBD. Class access is required 1–2 weeks before presentation.
 
-Implementation blockers:
+Resolved for the first release:
 
-- Server designs: resolved for all five games ([five-game design](specs/five-game-design.md); Portal Partners in the [runtime design](specs/2026-11-17-runtime-transport-design.md) §6 and Power-Up Workshop in its [design](specs/2026-11-24-power-up-workshop-design.md)). The server side of Playhouse Cafe, Room Rescue and Tiny Train Team is built; the frontend for them is not.
-- Whether real-time (server) play includes the five practice levels per game (answered for Power-Up Workshop only, which rotates the five combinations round by round; still open for the other games), and whether offline practice stays in the release.
+- Game designs: all five are designed and built, server and frontend ([five-game design](specs/five-game-design.md); Portal Partners in the [runtime design](specs/2026-11-17-runtime-transport-design.md) §6 and Power-Up Workshop in its [design](specs/2026-11-24-power-up-workshop-design.md)).
+- Practice levels: real-time (server) play has one level per game; Power-Up Workshop rotates its five combinations round by round. Offline practice, with its five-level progression, stays in the release.
+
+Still open (not blocking class-access deployment):
+
 - Controls/camera/browsers; board timing and win-count defaults.
 
 Ryan selected the current original character roster; final production artwork review, performance targets, dates, and swap work remain open.

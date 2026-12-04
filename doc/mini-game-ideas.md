@@ -1,16 +1,17 @@
 ﻿# Portal Playhouse - Five 3D Mini-Game Ideas
 
-**Version:** 0.3
+**Version:** 0.4
 
 ## Change History
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.4 | 12/02/2026 | Updated the status note: all five games are built and playable online in the first release, which went live on 12/02/2026; the final rules are in the game designs. The proposals below are unchanged. |
 | 0.3 | 11/22/2026 | Added a status note: all five games are now first-release scope, playable in real time ([initial spec](initial-spec.md) v0.7). The proposals below are unchanged. |
 | 0.2 | 11/15/2026 | Prepared the proposals for sharing in the frontend review branch; no game selected. |
 | 0.1 | 11/14/2026 | Added five game proposals, visual references, and Ryan's direction for dedicated 3D game views and earned results. |
 
-**Status (11/22/2026):** all five games below are now first-release scope, each playable in real time by two players ([initial spec](initial-spec.md) v0.7). Portal Partners is built on the runtime. The other four have offline practice versions and need approved server designs. The text below is the original 11/14 proposal, kept for reference.
+**Status (12/02/2026):** all five games below are built and shipped in the first release, which went live on 12/02/2026. Each is playable in real time by two players on separate computers, with saved results, and each also has an offline practice version. The final rules are in the game designs, not here: Portal Partners in the [runtime design](specs/2026-11-17-runtime-transport-design.md) §6, Power-Up Workshop in its [design](specs/2026-11-24-power-up-workshop-design.md), and Playhouse Cafe, Room Rescue and Tiny Train Team in the [five-game design](specs/five-game-design.md). The text below is the original 11/14 proposal, kept for reference; where it differs from the designs, the designs win.
 
 ## What we already agreed on
 
