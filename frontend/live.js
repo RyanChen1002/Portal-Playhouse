@@ -100,7 +100,7 @@ function modeLabels() {
     : "Practice profile";
   $("#profile-form > p:last-child").textContent = online
     ? "Your display name and avatar are saved to your online account."
-    : "Practice changes reset when you reload.";
+    : "You’re in offline practice, so changes here aren’t saved. To play online, leave the playhouse and sign in with your account.";
   $("#name-help").textContent = online
     ? "Choose a unique display name with 1–24 characters."
     : "1–24 characters. Demo names already in use: Milo, Nova, Pip, Remy, Sol.";
@@ -324,6 +324,8 @@ mode.onclick = () => {
   notifyPracticeStart();
 };
 renderAuth();
+// Apply offline labels at load too, so they match what Leave playhouse shows.
+modeLabels();
 form.onsubmit = async (event) => {
   const authView = welcomeView({ registering });
   event.preventDefault();

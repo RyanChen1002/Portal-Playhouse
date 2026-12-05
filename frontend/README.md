@@ -6,7 +6,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 0.26 | 12/04/2026 | **Use offline practice instead** now goes straight to the character picker, with a **Back to sign in** link. Removed the leftover sample login (fake practice credentials) from the welcome form. |
+| 0.26 | 12/04/2026 | **Use offline practice instead** now goes straight to the character picker, with a **Back to sign in** link. Removed the leftover sample login (fake practice credentials) from the welcome form. The My character note in offline practice now says changes aren't saved and how to play online, and offline labels are the same on first entry as after leaving. |
 | 0.25 | 12/02/2026 | Added the hosted dev link and updated local setup, controls, deployment, and verification notes for the five-game release. |
 | 0.24 | 11/29/2026 | Integrated separate production service settings and updated online labels. |
 | 0.23 | 11/28/2026 | Smoothed teammate movement in online games and applied incoming positions in the game render loop. Earlier that day (0.22): reduced lobby updates while players walk and reused the latest game snapshot between frames. Earlier that day (0.21): connected Cafe, Rescue and Train to their server rooms and added shared round feedback and held-win timing. |
