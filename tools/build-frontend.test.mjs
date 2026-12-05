@@ -16,6 +16,13 @@ test("static build includes the real browser client and every referenced local a
     files.includes("vendor/THREE-LICENSE.txt") ||
       files.includes("vendor\\THREE-LICENSE.txt"),
   );
+  const notices = readFileSync(
+    resolve(out, "vendor/THIRD-PARTY-LICENSES.txt"),
+    "utf8",
+  );
+  for (const name of ["@supabase/supabase-js", "@supabase/auth-js", "tslib"]) {
+    assert.ok(notices.includes(`${name}@`), `Missing license for ${name}`);
+  }
   assert.ok(
     !files.some((f) =>
       /\.test\.|\.md$|\.env|vercel\.json|package|checklist/.test(f),
