@@ -50,14 +50,13 @@ $('#profile-form').addEventListener('submit',event=>{
   let error='';
   if(/[\p{Cc}\p{Cf}]/u.test(raw))error='Please remove invisible or control characters.';
   else if(!name||[...name].length>24)error='Choose a display name with 1–24 characters.';
-  else if(['milo','nova','pip','remy','sol'].includes(name.toLowerCase()))error='That sample name is taken. Try another name.';
   const avatarId=new FormData(event.target).get('avatarId');
   if(!avatars.some(a=>a.id===avatarId))error='Choose one of the 20 avatars.';
   $('#name-error').textContent=error;$('#display-name').setAttribute('aria-invalid',String(Boolean(error)));
   if(error){$('#display-name').focus();return;}
   profile.displayName=name;profile.avatarId=avatarId;
   $('#display-name').value=name;renderProfile();
-  notice('Character updated for this preview. Reloading resets it.');
+  notice('Character updated for offline practice. It won’t be saved.');
 });
 window.addEventListener('hashchange',navigate);
 buildAvatarPicker();renderProfile();navigate();
