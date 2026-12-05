@@ -318,11 +318,12 @@ appShell.forEach(el=>el.hidden=true);
 const picker=document.querySelector('#welcome-avatars');
 const symbols=['🦊','🧭','🧙','🌿','🌷','🧚','🛡','🌙','🦁','🎻'];
 for(let i=0;i<20;i++){const button=document.createElement('button');button.type='button';button.className='character-tile';button.setAttribute('aria-pressed',String(i===0));button.innerHTML=`<span aria-hidden="true">${symbols[i%10]}</span><strong>${names[i]}</strong>`;button.onclick=()=>{setAvatar(i);picker.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));document.querySelector('#chosen-name').textContent=names[i];};picker.append(button);}
-function selectStep(practice=false){document.querySelector('#back-to-sign-in').hidden=!practice;document.querySelector('#login-step').hidden=true;document.querySelector('#character-step').hidden=false;document.querySelector('#character-title').focus();}
-window.addEventListener('playhouse-authenticated',()=>selectStep(false));
-window.addEventListener('playhouse-practice',()=>selectStep(true));
+function selectStep(){document.querySelector('#login-step').hidden=true;document.querySelector('#character-step').hidden=false;document.querySelector('#character-title').focus();}
+window.addEventListener('playhouse-authenticated',selectStep);
+window.addEventListener('playhouse-practice',selectStep);
 window.addEventListener('playhouse-online-enter',()=>{gate.hidden=true;appShell.forEach(el=>el.hidden=false);active=true;worldView=true;location.hash='lobby';requestAnimationFrame(resize);host.focus();});
-document.querySelector('#back-to-sign-in').onclick=()=>{document.querySelector('#character-step').hidden=true;document.querySelector('#login-step').hidden=false;document.querySelector('#login-email').focus();};
+// Back to sign in does exactly what Leave playhouse does, including signing out an online account.
+document.querySelector('#back-to-sign-in').onclick=()=>document.querySelector('#sign-out-demo').click();
 document.querySelector('#enter-world').onclick=()=>{document.querySelector(`#avatar-picker input[value="avatar-${String(selected+1).padStart(2,'0')}"]`).checked=true;document.querySelector('#profile-form').requestSubmit();gate.hidden=true;appShell.forEach(el=>el.hidden=false);active=true;worldView=true;location.hash='lobby';requestAnimationFrame(resize);host.focus();};
 document.querySelector('#sign-out-demo').onclick=()=>{active=false;clearKeys();gate.hidden=false;appShell.forEach(el=>el.hidden=true);document.querySelector('#character-step').hidden=true;document.querySelector('#login-step').hidden=false;document.querySelector('#login-email').focus();};
 document.querySelector('#profile-form').addEventListener('submit',()=>{if(document.querySelector('#display-name').getAttribute('aria-invalid')!=='true')setAvatar(Number(new FormData(document.querySelector('#profile-form')).get('avatarId').slice(-2))-1);});
