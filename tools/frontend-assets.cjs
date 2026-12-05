@@ -39,6 +39,9 @@ function buildClient() {
     bundle: true,
     write: false,
     metafile: true,
+    // Metafile paths are relative to this directory; pin it so the build works
+    // from the repo root (npm script) and from frontend/ (Vercel).
+    absWorkingDir: require("node:path").join(__dirname, ".."),
     format: "esm",
     platform: "browser",
     target: "es2022",

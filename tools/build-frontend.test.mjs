@@ -9,7 +9,10 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const out = resolve(root, "frontend/dist");
 
 test("static build includes the real browser client and every referenced local asset, but no private or test files", () => {
-  execFileSync(process.execPath, ["tools/build-frontend.cjs"], { cwd: root });
+  // Run from frontend/, as Vercel does (frontend/vercel.json).
+  execFileSync(process.execPath, ["../tools/build-frontend.cjs"], {
+    cwd: resolve(root, "frontend"),
+  });
   const files = readdirSync(out, { recursive: true }).map(String);
   assert.ok(files.includes("portal-client.js"));
   assert.ok(
