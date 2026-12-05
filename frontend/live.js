@@ -13,7 +13,7 @@ import {
 import { createStage } from "./games/scene.js";
 import { markResultCover } from "./games/menu.js";
 import { bindDialogEscape } from "./games/menu.js";
-import { authenticate, notifyAuthenticated, welcomeView } from "./auth.js";
+import { authenticate, notifyAuthenticated, notifyPracticeStart, welcomeView } from "./auth.js";
 import { games, move, near } from "./games/rules.js";
 import { targets } from "./games/practice.js";
 
@@ -282,15 +282,13 @@ async function updateProfile(input) {
 }
 live.updateProfile = updateProfile;
 
-// Preserve offline practice alongside real account sign-in.
-const form = $("#login-form"),
-  offlineSubmit = form.onsubmit;
+// The form is for online accounts only; offline practice skips straight to the character step.
+const form = $("#login-form");
 const mode = document.createElement("button");
 mode.type = "button";
 mode.className = "button secondary";
-mode.textContent = "Sign in to online play";
+mode.textContent = welcomeView().modeLabel;
 form.before(mode);
-let authMode = welcomeView().online;
 let registering = false;
 const accountSwitch = document.createElement("button");
 accountSwitch.type = "button";
@@ -302,28 +300,19 @@ const nameFields = document.createElement("div");
 nameFields.innerHTML = '<label for="signup-name">Display name</label><input id="signup-name" name="displayName" autocomplete="nickname" aria-describedby="signup-name-help login-error"><p id="signup-name-help" class="muted">Choose a unique name, 1–24 characters.</p>';
 form.prepend(nameFields);
 function renderAuth() {
-  const authView = welcomeView({ online: authMode, registering });
+  const authView = welcomeView({ registering });
   nameFields.hidden = !registering;
   $("#signup-name").disabled = !registering;
   $("#signup-name").required = registering;
-  $("#login-email").autocomplete = authMode ? "email" : "off";
-  $("#login-password").autocomplete = registering ? "new-password" : authMode ? "current-password" : "off";
-  $("#login-password").placeholder = registering ? "At least 8 characters" : authMode ? "Your account password" : "Enter sample password";
-  mode.textContent = authView.modeLabel;
+  $("#login-password").autocomplete = registering ? "new-password" : "current-password";
+  $("#login-password").placeholder = registering ? "At least 8 characters" : "Your account password";
   accountSwitch.textContent = registering ? "Already have an account? Sign in" : "Create an account";
   form.querySelector("[type=submit]").textContent = authView.submitLabel;
-  $("#demo-enter").hidden = authMode;
-  $(".or-line").hidden = authMode;
-  $("#login-step .demo-disclosure").textContent = authMode
-    ? "Sign in to see which rooms are available for online play."
-    : "Offline practice uses sample data. Nothing is sent or saved online.";
   $("#login-error").textContent = "";
   form.querySelectorAll("input").forEach(input => input.removeAttribute("aria-invalid"));
 }
 accountSwitch.onclick = () => {
   if (busy) return;
-  if (!authMode) $("#login-email").value = "";
-  authMode = true;
   registering = !registering;
   $("#login-password").value = "";
   renderAuth();
@@ -331,22 +320,18 @@ accountSwitch.onclick = () => {
 };
 mode.onclick = () => {
   if (busy) return;
-  authMode = !authMode;
-  registering = false;
-  $("#login-email").value = authMode ? "" : "explorer@example.test";
   $("#login-password").value = "";
-  renderAuth();
+  notifyPracticeStart();
 };
 renderAuth();
 form.onsubmit = async (event) => {
-  const authView = welcomeView({ online: authMode, registering });
-  if (authView.primaryAction === "practice") return offlineSubmit(event);
+  const authView = welcomeView({ registering });
   event.preventDefault();
   if (busy) return;
   busy = true;
   const button = form.querySelector("[type=submit]");
   button.disabled = true;
-  mode.disabled = accountSwitch.disabled = $("#demo-enter").disabled = true;
+  mode.disabled = accountSwitch.disabled = true;
   form.setAttribute("aria-busy", "true");
   $("#login-error").textContent = "";
   form.querySelectorAll("input").forEach(input => input.removeAttribute("aria-invalid"));
@@ -359,7 +344,6 @@ form.onsubmit = async (event) => {
         }));
     online = true;
     $("#login-error").textContent = "";
-    $("#demo-enter").disabled = false;
     notifyAuthenticated();
   } catch (error) {
     $("#login-error").textContent = error.message;
@@ -369,7 +353,7 @@ form.onsubmit = async (event) => {
     $("#login-password").value = "";
     busy = false;
     button.disabled = false;
-    mode.disabled = accountSwitch.disabled = $("#demo-enter").disabled = false;
+    mode.disabled = accountSwitch.disabled = false;
     form.removeAttribute("aria-busy");
   }
 };

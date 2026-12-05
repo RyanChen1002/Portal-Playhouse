@@ -6,6 +6,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.10 | 12/04/2026 | Local setup: offline practice now starts from **Use offline practice instead** on the welcome screen. |
 | 0.9 | 12/02/2026 | Moved the official site link to the top and clarified local setup. Earlier that day (0.8): recorded the production launch, five online games, and offline practice. |
 | 0.8 | 11/29/2026 | Added the official production website link. |
 | 0.7 | 11/23/2026 | Selected services: the frontend uses static ES modules, with esbuild bundling the shared client; no frontend framework (confirmed by Ryan). |
@@ -64,7 +65,7 @@ Stop the stack with `npx supabase stop`. All tests and scripts target the local 
 
 ## Try the frontend preview
 
-Use Node 22. From the repository root, run `npm ci` to install the browser client build dependencies, then run `node tools/preview-server.cjs`. Open [the local preview](http://127.0.0.1:4173/). Choose **Explore offline practice** to play without an account, or sign in with a development account to play online.
+Use Node 22. From the repository root, run `npm ci` to install the browser client build dependencies, then run `node tools/preview-server.cjs`. Open [the local preview](http://127.0.0.1:4173/). Choose **Use offline practice instead** to play without an account, or sign in with a development account to play online.
 
 See the [frontend guide](frontend/README.md) for controls.
 

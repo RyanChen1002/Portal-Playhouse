@@ -311,18 +311,18 @@ host.addEventListener('keydown',event=>{
 });
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('hashchange',()=>{worldView=location.hash==='#lobby'||!location.hash;clearKeys();if(worldView)requestAnimationFrame(resize);});
 const controls=document.createElement('div');controls.className='camera-controls';for(const [text,delta]of[['Zoom in',-.15],['Zoom out',.15]]){const b=document.createElement('button');b.textContent=text;b.onclick=()=>{zoom=THREE.MathUtils.clamp(zoom+delta,.6,1.5);host.focus();};controls.append(b);}host.append(controls);
-// Welcome gate uses explicitly fake credentials; never stores entered passwords.
+// Welcome gate: sign in online, or start offline practice without an account.
 const gate=document.querySelector('#welcome');
 const appShell=[document.querySelector('.sidebar'),document.querySelector('main')];
 appShell.forEach(el=>el.hidden=true);
 const picker=document.querySelector('#welcome-avatars');
 const symbols=['🦊','🧭','🧙','🌿','🌷','🧚','🛡','🌙','🦁','🎻'];
 for(let i=0;i<20;i++){const button=document.createElement('button');button.type='button';button.className='character-tile';button.setAttribute('aria-pressed',String(i===0));button.innerHTML=`<span aria-hidden="true">${symbols[i%10]}</span><strong>${names[i]}</strong>`;button.onclick=()=>{setAvatar(i);picker.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));document.querySelector('#chosen-name').textContent=names[i];};picker.append(button);}
-function selectStep(){document.querySelector('#login-step').hidden=true;document.querySelector('#character-step').hidden=false;document.querySelector('#character-title').focus();}
-window.addEventListener('playhouse-authenticated',selectStep);
+function selectStep(practice=false){document.querySelector('#back-to-sign-in').hidden=!practice;document.querySelector('#login-step').hidden=true;document.querySelector('#character-step').hidden=false;document.querySelector('#character-title').focus();}
+window.addEventListener('playhouse-authenticated',()=>selectStep(false));
+window.addEventListener('playhouse-practice',()=>selectStep(true));
 window.addEventListener('playhouse-online-enter',()=>{gate.hidden=true;appShell.forEach(el=>el.hidden=false);active=true;worldView=true;location.hash='lobby';requestAnimationFrame(resize);host.focus();});
-document.querySelector('#demo-enter').onclick=selectStep;
-document.querySelector('#login-form').onsubmit=event=>{event.preventDefault();const email=document.querySelector('#login-email'),password=document.querySelector('#login-password');if(email.value==='explorer@example.test'&&password.value==='playhouse-demo'){password.value='';document.querySelector('#login-error').textContent='';selectStep();}else{password.value='';document.querySelector('#login-error').textContent='Use the sample credentials shown below, or choose Explore demo.';}};
+document.querySelector('#back-to-sign-in').onclick=()=>{document.querySelector('#character-step').hidden=true;document.querySelector('#login-step').hidden=false;document.querySelector('#login-email').focus();};
 document.querySelector('#enter-world').onclick=()=>{document.querySelector(`#avatar-picker input[value="avatar-${String(selected+1).padStart(2,'0')}"]`).checked=true;document.querySelector('#profile-form').requestSubmit();gate.hidden=true;appShell.forEach(el=>el.hidden=false);active=true;worldView=true;location.hash='lobby';requestAnimationFrame(resize);host.focus();};
 document.querySelector('#sign-out-demo').onclick=()=>{active=false;clearKeys();gate.hidden=false;appShell.forEach(el=>el.hidden=true);document.querySelector('#character-step').hidden=true;document.querySelector('#login-step').hidden=false;document.querySelector('#login-email').focus();};
 document.querySelector('#profile-form').addEventListener('submit',()=>{if(document.querySelector('#display-name').getAttribute('aria-invalid')!=='true')setAvatar(Number(new FormData(document.querySelector('#profile-form')).get('avatarId').slice(-2))-1);});
