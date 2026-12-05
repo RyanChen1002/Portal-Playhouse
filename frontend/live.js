@@ -75,15 +75,8 @@ async function getClient() {
 }
 function applyProfile(p) {
   profile = p;
+  // world.js marks the matching welcome picker tile when it hears this event.
   window.dispatchEvent(new CustomEvent("playhouse-profile", { detail: p }));
-  $("#welcome-avatars")
-    .querySelectorAll("button")
-    .forEach((button, index) =>
-      button.setAttribute(
-        "aria-pressed",
-        String(index === Number(p.avatarId.slice(-2)) - 1),
-      ),
-    );
 }
 function modeLabels() {
   const label = $(".topbar > span");
