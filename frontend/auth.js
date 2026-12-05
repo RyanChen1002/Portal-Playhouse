@@ -1,21 +1,20 @@
 // Keep account creation behind the existing shared client contract.
-export function welcomeView({ online = true, registering = false } = {}) {
-  const primaryAction = online ? (registering ? "signup" : "signin") : "practice";
+// Offline practice skips sign-in entirely; it is not a mode of this form.
+export function welcomeView({ registering = false } = {}) {
+  const primaryAction = registering ? "signup" : "signin";
   return {
-    online,
     primaryAction,
-    modeLabel: online ? "Use offline practice instead" : "Sign in to online play",
-    submitLabel:
-      primaryAction === "signup"
-        ? "Create account and continue"
-        : primaryAction === "signin"
-          ? "Sign in and play online"
-          : "Enter practice mode",
+    modeLabel: "Use offline practice instead",
+    submitLabel: registering ? "Create account and continue" : "Sign in and play online",
   };
 }
 
 export function notifyAuthenticated(target = window) {
   target.dispatchEvent(new Event('playhouse-authenticated'));
+}
+
+export function notifyPracticeStart(target = window) {
+  target.dispatchEvent(new Event('playhouse-practice'));
 }
 
 export async function authenticate(client, mode, { email, password, displayName }) {

@@ -7,8 +7,24 @@ test('welcome flow starts with online sign-in and keeps practice secondary', () 
   const view = authUi.welcomeView?.() ?? {};
   assert.equal(view.primaryAction, 'signin');
   assert.equal(view.modeLabel, 'Use offline practice instead');
-  assert.equal(authUi.welcomeView?.({ online: false })?.primaryAction, 'practice');
-  assert.equal(authUi.welcomeView?.({ online: true, registering: true })?.primaryAction, 'signup');
+  assert.equal(authUi.welcomeView?.({ registering: true })?.primaryAction, 'signup');
+});
+
+test('offline practice is not a sign-in mode', () => {
+  for (const registering of [false, true]) {
+    const view = authUi.welcomeView({ registering });
+    assert.ok(['signin', 'signup'].includes(view.primaryAction));
+    assert.equal(view.modeLabel, 'Use offline practice instead');
+  }
+  assert.equal(authUi.welcomeView({ online: false }).primaryAction, 'signin');
+});
+
+test('starting offline practice notifies the welcome flow through a shared event', () => {
+  const target = new EventTarget();
+  let notified = false;
+  target.addEventListener('playhouse-practice', () => { notified = true; });
+  authUi.notifyPracticeStart?.(target);
+  assert.equal(notified, true);
 });
 
 test('successful authentication notifies the welcome flow through a shared event', () => {
