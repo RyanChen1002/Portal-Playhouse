@@ -103,7 +103,7 @@ function modeLabels() {
     : "You’re in offline practice, so changes here aren’t saved. To play online, leave the playhouse and sign in with your account.";
   $("#name-help").textContent = online
     ? "Choose a unique display name with 1–24 characters."
-    : "1–24 characters. Demo names already in use: Milo, Nova, Pip, Remy, Sol.";
+    : "Choose a display name with 1–24 characters.";
   $("#history .empty-state h2").textContent = online
     ? "Online results and local practice"
     : "Your story starts here.";
