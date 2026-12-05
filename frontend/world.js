@@ -317,7 +317,11 @@ const appShell=[document.querySelector('.sidebar'),document.querySelector('main'
 appShell.forEach(el=>el.hidden=true);
 const picker=document.querySelector('#welcome-avatars');
 const symbols=['🦊','🧭','🧙','🌿','🌷','🧚','🛡','🌙','🦁','🎻'];
-for(let i=0;i<20;i++){const button=document.createElement('button');button.type='button';button.className='character-tile';button.setAttribute('aria-pressed',String(i===0));button.innerHTML=`<span aria-hidden="true">${symbols[i%10]}</span><strong>${names[i]}</strong>`;button.onclick=()=>{setAvatar(i);picker.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));document.querySelector('#chosen-name').textContent=names[i];};picker.append(button);}
+for(let i=0;i<20;i++){const button=document.createElement('button');button.type='button';button.className='character-tile';button.setAttribute('aria-pressed',String(i===0));button.innerHTML=`<span aria-hidden="true">${symbols[i%10]}</span><strong>${names[i]}</strong>`;button.onclick=()=>{setAvatar(i);markTile(i);};picker.append(button);}
+function markTile(i){picker.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));document.querySelector('#chosen-name').textContent=names[i];}
+// Keep the welcome picker on the signed-in account's avatar, and back on the first tile after leaving.
+window.addEventListener('playhouse-profile',event=>markTile(Number(event.detail.avatarId.slice(-2))-1));
+window.addEventListener('playhouse-offline',()=>{setAvatar(0);markTile(0);});
 function selectStep(){document.querySelector('#login-step').hidden=true;document.querySelector('#character-step').hidden=false;document.querySelector('#character-title').focus();}
 window.addEventListener('playhouse-authenticated',selectStep);
 window.addEventListener('playhouse-practice',selectStep);
