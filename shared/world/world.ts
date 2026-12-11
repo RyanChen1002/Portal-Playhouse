@@ -181,7 +181,7 @@ export class World {
       const profileChanged =
         existing.card.displayName !== player.displayName || existing.card.avatarId !== player.avatarId;
       if (profileChanged) {
-        existing.card = { ...player };
+        existing.card = { id: player.id, displayName: player.displayName, avatarId: player.avatarId };
         room.revision++;
         this.toRoom(room, { type: 'player.joined', payload: { player: presence(existing), revision: room.revision } }, existing.card.id);
       }

@@ -461,6 +461,44 @@ describe('world connection', () => {
     expect(conn.closeReason).toBeNull();
   });
 
+  it('a rejoin requested during a rejoin runs once more after the first is admitted', async () => {
+    const h = harness();
+    const conn = (await connected(h)) as ClientWorldConnection;
+    const states: string[] = [];
+    conn.onConnectionState((s) => states.push(s));
+    const snaps: WorldSnapshot[] = [];
+    conn.on('world.snapshot', (s) => snaps.push(s));
+
+    conn.rejoin();
+    await tick();
+    const second = h.sockets[1]!;
+    second.open();
+    // A second save lands before the first rejoin is admitted.
+    conn.rejoin();
+    await tick();
+    expect(h.sockets).toHaveLength(2);
+
+    second.push({ type: 'world.snapshot', payload: snapshot(5) });
+    expect(h.sockets[0]!.closedByClient).toBe(1000);
+    expect(conn.state).toBe('reconnecting');
+    await tick();
+    expect(h.sockets).toHaveLength(3);
+    const third = h.sockets[2]!;
+    third.open();
+    expect(third.sent).toEqual([{ type: 'auth', requestId: expect.any(String), payload: { token: 'token-1' } }]);
+    expect(second.closedByClient).toBeNull();
+
+    third.push({ type: 'world.snapshot', payload: snapshot(6) });
+    expect(second.closedByClient).toBe(1000);
+    expect(conn.state).toBe('connected');
+    expect(conn.snapshot().room.revision).toBe(6);
+    expect(states).toEqual(['reconnecting', 'connected']);
+    expect(snaps.map((s) => s.room.revision)).toEqual([6]);
+    expect(conn.closeReason).toBeNull();
+    await tick(60_000);
+    expect(h.sockets).toHaveLength(3);
+  });
+
   it('leaving during a rejoin closes the replaced socket and the new one', async () => {
     const h = harness();
     const conn = (await connected(h)) as ClientWorldConnection;

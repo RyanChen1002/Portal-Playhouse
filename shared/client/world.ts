@@ -199,6 +199,8 @@ class Connection implements ClientWorldConnection {
   private ws: SocketLike | null = null;
   /** During a rejoin: the old, detached socket, kept open until the new one is admitted. */
   private replaced: SocketLike | null = null;
+  /** A rejoin was asked for while one was in flight (a later save): run one more after admission. */
+  private rejoinAgain = false;
   /** True once this socket's `world.snapshot` arrived. */
   private admitted = false;
   private authRequestId: string | null = null;
@@ -361,24 +363,37 @@ class Connection implements ClientWorldConnection {
 
   rejoin(): void {
     try {
-      const old = this.ws;
-      if (this.final || this.current !== 'connected' || !old) return;
-      // Keep the old socket open, so the server sees a takeover rather than a disconnect.
-      this.unhook(old);
-      this.replaced = old;
-      this.ws = null;
-      this.admitted = false;
-      this.authError = null;
-      this.clearTimer('authTimer');
-      this.clearTimer('refreshTimer');
-      this.clearTimer('moveTimer');
-      this.heldMove = null;
-      this.failPending();
-      this.setState('reconnecting');
-      void this.attempt();
+      if (this.final) return;
+      // The in-flight rejoin may already have read the older profile: go round once more.
+      if (this.replaced) {
+        this.rejoinAgain = true;
+        return;
+      }
+      // During an ordinary reconnect the next admission reads the profile anyway.
+      if (this.current !== 'connected' || !this.ws) return;
+      this.replaceSocket();
     } catch {
       // Never throw.
     }
+  }
+
+  /** Detaches the admitted socket without closing it and opens a new one to take over. */
+  private replaceSocket(): void {
+    const old = this.ws;
+    if (!old) return;
+    // Keep the old socket open, so the server sees a takeover rather than a disconnect.
+    this.unhook(old);
+    this.replaced = old;
+    this.ws = null;
+    this.admitted = false;
+    this.authError = null;
+    this.clearTimer('authTimer');
+    this.clearTimer('refreshTimer');
+    this.clearTimer('moveTimer');
+    this.heldMove = null;
+    this.failPending();
+    this.setState('reconnecting');
+    void this.attempt();
   }
 
   // ---- connecting ----
@@ -433,7 +448,9 @@ class Connection implements ClientWorldConnection {
   /** The current socket closed (or never opened). Decides between retrying and giving up. */
   private dropped(code: number, reason: string): void {
     const err = this.authError ?? closeError(code);
+    // A failed rejoin becomes an ordinary reconnect, which reads the current profile anyway.
     this.closeReplaced();
+    this.rejoinAgain = false;
     this.ws = null;
     this.admitted = false;
     this.authError = null;
@@ -504,6 +521,7 @@ class Connection implements ClientWorldConnection {
     this.heldMove = null;
     this.failPending();
     this.closeReplaced();
+    this.rejoinAgain = false;
     const ws = this.ws;
     this.ws = null;
     this.admitted = false;
@@ -681,6 +699,13 @@ class Connection implements ClientWorldConnection {
     // A rejoin's new socket has taken over: the old one can go.
     this.closeReplaced();
     this.snap = snapshot;
+    if (this.rejoinAgain) {
+      // A later save arrived during that rejoin: take over once more, still reconnecting.
+      // The snapshot is kept, and only the final admission reports connected and emits it.
+      this.rejoinAgain = false;
+      this.replaceSocket();
+      return;
+    }
     this.playerId = snapshot.self.playerId;
     this.attempts = 0;
     this.refreshedThisOutage = false;
