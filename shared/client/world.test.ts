@@ -6,6 +6,7 @@ import {
   openWorldConnection,
   RECONNECT_DELAYS_MS,
   tokenExpiry,
+  type ClientWorldConnection,
   type SocketLike,
   type WorldTransport,
 } from './world';
@@ -386,6 +387,93 @@ describe('world connection', () => {
     const before = h.sockets[0]!.sent.length;
     expect((await conn.interact('lever')).error?.code).toBe('NOT_IN_GAME');
     expect(h.sockets[0]!.sent).toHaveLength(before);
+  });
+
+  it('rejoin opens a new socket, authenticates, and closes the old one only after the new snapshot', async () => {
+    const h = harness();
+    const conn = (await connected(h)) as ClientWorldConnection;
+    const states: string[] = [];
+    conn.onConnectionState((s) => states.push(s));
+    const snaps: WorldSnapshot[] = [];
+    conn.on('world.snapshot', (s) => snaps.push(s));
+    const old = h.sockets[0]!;
+
+    conn.rejoin();
+    expect(conn.state).toBe('reconnecting');
+    await tick();
+    expect(h.sockets).toHaveLength(2);
+    const next = h.sockets[1]!;
+    next.open();
+    expect(next.sent).toEqual([{ type: 'auth', requestId: expect.any(String), payload: { token: 'token-1' } }]);
+    expect(old.closedByClient).toBeNull();
+
+    next.push({ type: 'world.snapshot', payload: snapshot(5) });
+    expect(old.closedByClient).toBe(1000);
+    expect(conn.state).toBe('connected');
+    expect(conn.snapshot().room.revision).toBe(5);
+    expect(snaps).toHaveLength(1);
+    expect(states).toEqual(['reconnecting', 'connected']);
+    expect(conn.closeReason).toBeNull();
+
+    // The server's takeover close of the replaced socket changes nothing.
+    old.serverClose(1000, 'session.replaced');
+    expect(conn.state).toBe('connected');
+    expect(conn.closeReason).toBeNull();
+    await tick(60_000);
+    expect(h.sockets).toHaveLength(2);
+    expect(states).toEqual(['reconnecting', 'connected']);
+  });
+
+  it('rejoin does nothing unless connected', async () => {
+    const h = harness();
+    const conn = (await connected(h)) as ClientWorldConnection;
+    h.sockets[0]!.serverClose(1006);
+    expect(conn.state).toBe('reconnecting');
+    conn.rejoin();
+    await tick();
+    expect(h.sockets).toHaveLength(1);
+
+    await conn.leaveWorld();
+    expect(conn.state).toBe('closed');
+    conn.rejoin();
+    await tick(60_000);
+    expect(h.sockets).toHaveLength(1);
+    expect(conn.state).toBe('closed');
+  });
+
+  it('a failed rejoin falls back to the retry schedule', async () => {
+    const h = harness();
+    const conn = (await connected(h)) as ClientWorldConnection;
+    const old = h.sockets[0]!;
+    conn.rejoin();
+    await tick();
+    const next = h.sockets[1]!;
+    next.open();
+    next.serverClose(4503);
+    expect(old.closedByClient).toBe(1000);
+    expect(conn.state).toBe('reconnecting');
+    await tick(499);
+    expect(h.sockets).toHaveLength(2);
+    await tick(1);
+    expect(h.sockets).toHaveLength(3);
+    admitLatest(h, 4);
+    expect(conn.state).toBe('connected');
+    expect(conn.closeReason).toBeNull();
+  });
+
+  it('leaving during a rejoin closes the replaced socket and the new one', async () => {
+    const h = harness();
+    const conn = (await connected(h)) as ClientWorldConnection;
+    conn.rejoin();
+    await tick();
+    h.sockets[1]!.open();
+    expect((await conn.leaveWorld()).error).toBeNull();
+    expect(conn.state).toBe('closed');
+    expect(conn.closeReason).toBe('left');
+    expect(h.sockets[0]!.closedByClient).toBe(1000);
+    expect(h.sockets[1]!.closedByClient).toBe(1000);
+    await tick(60_000);
+    expect(h.sockets).toHaveLength(2);
   });
 
   it('reads exp from a token without verifying it', () => {

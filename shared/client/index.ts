@@ -17,7 +17,7 @@ import type {
   WorldConnection,
 } from '../contracts/index';
 import { appError, mapAuthError, mapRpcError } from './errors';
-import { openWorldConnection, validateResultsQuery, type SocketLike } from './world';
+import { openWorldConnection, validateResultsQuery, type ClientWorldConnection, type SocketLike } from './world';
 
 export { mapAuthError, mapRpcError } from './errors';
 export type { SocketLike, WorldTransport } from './world';
@@ -133,7 +133,7 @@ export function createPortalClient(config: PortalClientConfig): PortalClient {
     return profile ? ok(profile) : fail('SERVICE_UNAVAILABLE');
   }
 
-  let world: WorldConnection | null = null;
+  let world: ClientWorldConnection | null = null;
   let connecting: Promise<Result<WorldConnection>> | null = null;
 
   async function accessToken(): Promise<string | null> {
@@ -312,7 +312,10 @@ export function createPortalClient(config: PortalClientConfig): PortalClient {
         const { data, error, status } = await supabase.rpc('update_me', args);
         if (error) return failWith(mapRpcError({ ...error, status }));
         const profile = toProfile(data);
-        return profile ? ok(profile) : fail('SERVICE_UNAVAILABLE');
+        if (!profile) return fail('SERVICE_UNAVAILABLE');
+        // Reconnect the open world connection so the world applies the change (contract §5).
+        if (world?.state === 'connected') world.rejoin();
+        return ok(profile);
       }),
 
     checkDisplayName: (displayName) =>
