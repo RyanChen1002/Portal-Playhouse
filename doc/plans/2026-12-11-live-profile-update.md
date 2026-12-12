@@ -6,7 +6,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 0.1 | 12/11/2026 | Initial plan to fix tester feedback: a saved avatar change was not visible to other players online. After review: removed the pull-request task (commit, but push only after the fix is built and tested) and added the check that a changed avatar never double-counts the player. During Task 1: `connectWorld()` returns the open connection, so calling it again cannot reconnect; Adam chose to have the shared client reconnect an open connection after a successful `updateMe` (new Task 2), and the frontend task now only redraws changed avatars (Task 3). |
+| 0.1 | 12/11/2026 | Initial plan to fix tester feedback: a saved avatar change was not visible to other players online. After review: removed the pull-request task (commit, but push only after the fix is built and tested) and added the check that a changed avatar never double-counts the player. During Task 1: `connectWorld()` returns the open connection, so calling it again cannot reconnect; Adam chose to have the shared client reconnect an open connection after a successful `updateMe` (new Task 2), and the frontend task now only redraws changed avatars (Task 3). After the final review: a profile save during a rejoin triggers one more rejoin, so quick successive saves all reach other players; recorded Adam's decisions on review items left as they are (see Decisions). |
 
 **Goal:** When a player changes their avatar or display name while online, other players see the change.
 
@@ -159,3 +159,13 @@ git commit -m "fix: show other players' avatar changes in the online world"
 ## After the tasks
 
 Commit on `fix/live-profile-update`, but do not push until the fix is built and tested (Task 1 Step 3, Task 2 Steps 5–6, Task 3 Steps 2–3). Opening the PR is a separate step after that.
+
+## Decisions
+
+Items raised in review and deliberately left as they are, decided by Adam on 12/11/2026:
+
+- **Repeated character-building code in `frontend/world.js:73`.** The avatar-change branch and the new-player branch each build the character with the same expression, and the remove-and-dispose step also appears on lines 66 and 72. Kept as is: the change stays to one line of the frontend file, in its existing style, and a helper would add no behaviour.
+- **Leaving within the moment after a save.** While a rejoin is swapping sockets (a few hundred milliseconds), `leaveWorld()` closes both sockets without sending `world.leave`, so the server applies the 20-second grace: other players see a disconnect, the slot stays held, and a running round is cancelled at grace expiry instead of immediately. Kept as is: leaving during any ordinary reconnect already behaves this way, the window is tiny, and nothing is lost or double-counted.
+- **Every successful save reconnects, including a save with no change.** Other players see nothing; the saver sees `reconnecting` briefly.
+- **A save that completes while the first world connection is still opening** does not trigger a rejoin. The current frontend saves before it connects, so this cannot happen today.
+
