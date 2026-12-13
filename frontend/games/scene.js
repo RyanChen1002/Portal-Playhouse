@@ -89,20 +89,25 @@ export function createStage(host, s, avatar = 0) {
     parent.add(m);
     return m;
   }
-  function label(text, x, y, z, color = "#294b40", scale = 3) {
-    const cv = document.createElement("canvas");
-    cv.width = 512;
-    cv.height = 112;
+  // `scale` sets the label's height; `fit` narrows a short label to its text instead of the full-width pill.
+  function label(text, x, y, z, color = "#294b40", scale = 3, fit = false) {
+    const cv = document.createElement("canvas"),
+      font = "600 38px sans-serif";
     const ctx = cv.getContext("2d");
+    ctx.font = font;
+    cv.width = fit
+      ? Math.min(512, Math.max(112, Math.ceil(ctx.measureText(text).width) + 64))
+      : 512;
+    cv.height = 112;
     ctx.fillStyle = "#fffdf1";
     ctx.beginPath();
-    ctx.roundRect(2, 2, 508, 108, 24);
+    ctx.roundRect(2, 2, cv.width - 4, 108, 24);
     ctx.fill();
     ctx.fillStyle = color;
-    ctx.font = "600 38px sans-serif";
+    ctx.font = font;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(text, 256, 56, 480);
+    ctx.fillText(text, cv.width / 2, 56, cv.width - 32);
     const tx = new T.CanvasTexture(cv);
     tx.colorSpace = T.SRGBColorSpace;
     textures.push(tx);
@@ -110,7 +115,7 @@ export function createStage(host, s, avatar = 0) {
       new T.SpriteMaterial({ map: tx, depthTest: false, toneMapped: false }),
     );
     sprite.position.set(x, y, z);
-    sprite.scale.set(scale, scale * 0.22, 1);
+    sprite.scale.set((scale * cv.width) / 512, scale * 0.22, 1);
     scene.add(sprite);
     return sprite;
   }
@@ -404,16 +409,17 @@ export function createStage(host, s, avatar = 0) {
         m.rotation.y = -a;
       }
       gearMeshes.push(g);
-      gearLabels.push(label("0 → " + gearTargets[i], x, 2.5, -5, "#365c48", 2));
+      gearLabels.push(label("0 → " + gearTargets[i], x, 3.2, -5, "#365c48", 4.8, true));
       box(scene, x, 0.45, -2, 1.2, 0.9, 1, "#8daaa2", true);
       socketLights.push(ball(scene, x, 0.95, -2, 0.24, "#d6b987"));
       label(
         String.fromCharCode(65 + (s.config?.sockets[i] ?? i)),
         x,
-        1.5,
+        1.8,
         -2,
         "#365c48",
-        0.9,
+        4.6,
+        true,
       );
       cyl(scene, x, 0.15, 1, 0.4, 0.3, ["#b97b62", "#8c9bb8", "#a9b77a"][i]);
     }
@@ -465,10 +471,11 @@ export function createStage(host, s, avatar = 0) {
       gearLabels[i] = label(
         s.gears[i] + " → " + gearTargets[i],
         -6 + i * 6,
-        2.5,
+        3.2,
         -5,
         s.gears[i] === gearTargets[i] ? "#287c51" : "#845b38",
-        2,
+        4.8,
+        true,
       );
     });
   }
