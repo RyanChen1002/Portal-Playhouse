@@ -70,7 +70,7 @@ window.addEventListener('playhouse-online-state',event=>{
  if(reset&&snapshot.self.roomId==='lobby'&&snapshot.self.position){hero.position.set(snapshot.self.position.x,0,snapshot.self.position.z);hero.rotation.y=snapshot.self.rotation;}
  const others=snapshot.self.roomId==='lobby'?snapshot.room.players.filter(p=>p.id!==snapshot.self.playerId&&p.position):[];
  for(const [id,peer]of livePeers)if(!others.some(p=>p.id===id)){scene.remove(peer.mesh);peer.mesh.traverse(o=>o.geometry?.dispose());livePeers.delete(id);}
- for(const p of others){let peer=livePeers.get(p.id);if(!peer){const mesh=character(Number(p.avatarId.slice(-2))-1);mesh.position.set(p.position.x,0,p.position.z);scene.add(mesh);peer={mesh};livePeers.set(p.id,peer);}peer.target=p.position;peer.rotation=p.rotation;}
+ for(const p of others){let peer=livePeers.get(p.id);if(peer&&peer.avatarId!==p.avatarId){const old=peer.mesh;scene.remove(old);old.traverse(o=>o.geometry?.dispose());const mesh=character(Number(p.avatarId.slice(-2))-1);mesh.position.copy(old.position);mesh.rotation.copy(old.rotation);scene.add(mesh);peer.mesh=mesh;peer.avatarId=p.avatarId;}if(!peer){const mesh=character(Number(p.avatarId.slice(-2))-1);mesh.position.set(p.position.x,0,p.position.z);scene.add(mesh);peer={mesh,avatarId:p.avatarId};livePeers.set(p.id,peer);}peer.target=p.position;peer.rotation=p.rotation;}
  const tag=document.querySelector('.demo-tag');
  const count=document.querySelector('.world-top .pill:last-child');
  const status='Online play · '+state;
@@ -317,7 +317,11 @@ const appShell=[document.querySelector('.sidebar'),document.querySelector('main'
 appShell.forEach(el=>el.hidden=true);
 const picker=document.querySelector('#welcome-avatars');
 const symbols=['🦊','🧭','🧙','🌿','🌷','🧚','🛡','🌙','🦁','🎻'];
-for(let i=0;i<20;i++){const button=document.createElement('button');button.type='button';button.className='character-tile';button.setAttribute('aria-pressed',String(i===0));button.innerHTML=`<span aria-hidden="true">${symbols[i%10]}</span><strong>${names[i]}</strong>`;button.onclick=()=>{setAvatar(i);picker.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));document.querySelector('#chosen-name').textContent=names[i];};picker.append(button);}
+for(let i=0;i<20;i++){const button=document.createElement('button');button.type='button';button.className='character-tile';button.setAttribute('aria-pressed',String(i===0));button.innerHTML=`<span aria-hidden="true">${symbols[i%10]}</span><strong>${names[i]}</strong>`;button.onclick=()=>{setAvatar(i);markTile(i);};picker.append(button);}
+function markTile(i){picker.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));document.querySelector('#chosen-name').textContent=names[i];}
+// Keep the welcome picker on the signed-in account's avatar, and back on the first tile after leaving.
+window.addEventListener('playhouse-profile',event=>markTile(Number(event.detail.avatarId.slice(-2))-1));
+window.addEventListener('playhouse-offline',()=>{setAvatar(0);markTile(0);});
 function selectStep(){document.querySelector('#login-step').hidden=true;document.querySelector('#character-step').hidden=false;document.querySelector('#character-title').focus();}
 window.addEventListener('playhouse-authenticated',selectStep);
 window.addEventListener('playhouse-practice',selectStep);

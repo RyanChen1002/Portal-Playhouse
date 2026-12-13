@@ -176,8 +176,19 @@ export class World {
       // Move sequences are per connection, so the new one starts its own count.
       if (existing.tracker) existing.tracker = { ...existing.tracker, lastSequence: -1 };
       this.conns.set(conn, player.id);
+      // A saved profile change travels with the reconnect; the others learn it before the snapshot.
+      const room = this.roomOf(existing);
+      const profileChanged =
+        existing.card.displayName !== player.displayName || existing.card.avatarId !== player.avatarId;
+      if (profileChanged) {
+        existing.card = { id: player.id, displayName: player.displayName, avatarId: player.avatarId };
+        room.revision++;
+        this.toRoom(room, { type: 'player.joined', payload: { player: presence(existing), revision: room.revision } }, existing.card.id);
+      }
       if (restored) this.announceConnection(existing, true);
       this.send(conn, { type: 'world.snapshot', payload: this.worldSnapshot(existing) });
+      // The board lists players too; the new connection only hears it after its snapshot.
+      if (profileChanged && room.config) this.broadcastBoard(room);
       // The game hears about the return after the player has their snapshot.
       if (restored) this.notifyConnection(existing, true);
       // A ready player in grace blocked the start; their return may complete it.

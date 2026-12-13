@@ -4,9 +4,13 @@
 const palette = ['#aecb98','#e5b186','#b9add6','#9dc9cc','#dd9e9c','#d4c585','#9eb8d8','#bfc994','#d2acb9','#b5c8c0'];
 const faces = ['•ᴗ•','•‿•','˘ᴗ˘','•ω•','◕ᴗ◕'];
 const avatars = Array.from({length:20}, (_,i) => ({id:`avatar-${String(i+1).padStart(2,'0')}`,color:palette[i%10],face:faces[Math.floor(i/4)]}));
-const profile = {id:'demo-player',displayName:'Explorer',avatarId:'avatar-01',winsTotal:0};
+const practiceProfile = {id:'demo-player',displayName:'Explorer',avatarId:'avatar-01',winsTotal:0};
+const profile = {...practiceProfile};
 let toastTimer;
-window.addEventListener('playhouse-profile',event=>{Object.assign(profile,event.detail);renderProfile();document.querySelector('#display-name').value=profile.displayName;});
+function showProfile(next){Object.assign(profile,next);renderProfile();document.querySelector('#display-name').value=profile.displayName;const radio=document.querySelector(`#avatar-picker input[value="${profile.avatarId}"]`);if(radio)radio.checked=true;}
+window.addEventListener('playhouse-profile',event=>showProfile(event.detail));
+// Leaving the playhouse (including signing out) starts the next practice visit as Explorer again.
+window.addEventListener('playhouse-offline',()=>showProfile(practiceProfile));
 
 const $ = (selector) => document.querySelector(selector);
 function notice(message){

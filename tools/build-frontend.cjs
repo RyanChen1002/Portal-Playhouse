@@ -2,12 +2,12 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { files, clientBundle } = require("./frontend-assets.cjs");
+const { files, buildClientWithLicenses } = require("./frontend-assets.cjs");
 const frontend = path.resolve(__dirname, "..", "frontend");
 const output = path.join(frontend, "dist");
 
 // Generate first: a bundling error must not destroy the previous working output.
-const bundle = clientBundle();
+const { bundle, licenses } = buildClientWithLicenses();
 for (const file of files) fs.accessSync(path.join(frontend, file));
 if (fs.existsSync(output)) {
   if (
@@ -25,4 +25,8 @@ for (const file of files) {
   fs.copyFileSync(path.join(frontend, file), destination);
 }
 fs.writeFileSync(path.join(output, "portal-client.js"), bundle);
-console.log(`Built ${files.length + 1} public files in frontend/dist.`);
+fs.writeFileSync(
+  path.join(output, "vendor", "THIRD-PARTY-LICENSES.txt"),
+  licenses,
+);
+console.log(`Built ${files.length + 2} public files in frontend/dist.`);

@@ -1,11 +1,12 @@
 # Frontend
 
-**Version:** 0.26
+**Version:** 0.27
 
 ## Change History
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.27 | 12/05/2026 | After signing out or leaving the playhouse, offline practice starts again as Explorer with the first avatar, instead of keeping the account's (or the last practice) name and avatar. The welcome picker's character name now matches the highlighted tile after sign-in. |
 | 0.26 | 12/04/2026 | **Use offline practice instead** now goes straight to the character picker, with a **Back to sign in** link. Removed the leftover sample login (fake practice credentials) from the welcome form. The My character note in offline practice now says changes aren't saved and how to play online, and offline labels are the same on first entry as after leaving. Removed the prototype's fake taken names (Milo, Nova, Pip, Remy, Sol) from offline name checks and reworded the offline character-saved notice. **Back to sign in** also appears after an online sign-in and works like **Leave playhouse**, signing the account out. |
 | 0.25 | 12/02/2026 | Added the hosted dev link and updated local setup, controls, deployment, and verification notes for the five-game release. |
 | 0.24 | 11/29/2026 | Integrated separate production service settings and updated online labels. |

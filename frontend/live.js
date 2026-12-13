@@ -75,15 +75,8 @@ async function getClient() {
 }
 function applyProfile(p) {
   profile = p;
+  // world.js marks the matching welcome picker tile when it hears this event.
   window.dispatchEvent(new CustomEvent("playhouse-profile", { detail: p }));
-  $("#welcome-avatars")
-    .querySelectorAll("button")
-    .forEach((button, index) =>
-      button.setAttribute(
-        "aria-pressed",
-        String(index === Number(p.avatarId.slice(-2)) - 1),
-      ),
-    );
 }
 function modeLabels() {
   const label = $(".topbar > span");
@@ -430,7 +423,7 @@ dialog.className = "live-game-dialog";
 dialog.setAttribute("aria-label", "Online Portal Partners");
 document.body.append(dialog);
 dialog.innerHTML =
-  '<div class="game-shell"><div class="game-viewport" tabindex="0" role="group" aria-label="Online Portal Partners. WASD or arrow keys move, E interacts, Enter marks Ready while waiting, and Escape opens the menu."></div><header class="game-top"><div class="game-title"><h1>Portal Partners</h1></div><div class="game-top-actions"><span class="game-clock" id="live-clock"></span><button class="game-button" data-live="help">Help · H</button><button class="game-button" data-live="menu">Menu · Esc</button></div></header><section class="game-goal"><span class="game-eyebrow">ONLINE · TWO PLAYERS</span><p id="live-goal"></p><p id="live-team"></p></section><footer class="game-toolbar"><p class="game-feedback" id="live-feedback" role="status" aria-live="polite"></p><p id="live-prompt"></p><div class="game-control-row"><span>WASD / arrows · Move</span><button class="game-button" data-live="interact">E · Interact</button><button class="game-button is-primary live-ready" data-live="ready" aria-keyshortcuts="Enter">Enter · Ready up</button></div><small id="live-status" role="status"></small></footer><section class="game-cover live-intro" hidden><div class="game-menu"><p class="game-eyebrow">PORTAL PARTNERS</p><h2>Hold, cross, collect, meet.</h2><ol><li>One teammate holds the gold pressure plate so the bridge stays open.</li><li>The other crosses, pulls the lever, and latches the bridge open.</li><li>Both collect a crystal, then meet at the exit.</li></ol><p><strong>Controls:</strong> WASD or arrow keys move. E interacts. After this guide, Enter readies you. Esc opens the menu.</p><button class="game-button is-primary" data-live="intro-close">Got it — Ready up</button></div></section><section class="game-cover live-result" hidden><div class="game-menu"><p class="game-eyebrow">ROUND ENDED</p><h2 id="live-result-title">Round complete.</h2><p id="live-result-copy"></p><div class="game-menu-actions"><button class="game-button is-primary" data-live="replay">Play again</button><button class="game-button" data-live="result-close">Dismiss</button><button class="game-button" data-live="leave">Return to lobby</button></div></section><section class="game-cover live-menu" hidden><div class="game-menu"><h2 id="live-menu-title">Take a moment.</h2><p id="live-menu-copy">Use Tab to choose an action and Enter to select it; Escape resumes play.</p><button class="game-button is-primary" data-live="resume">Keep playing</button><button class="game-button" data-live="leave">Return to lobby</button></div></section></div>';
+  '<div class="game-shell"><div class="game-viewport" tabindex="0" role="group" aria-label="Online Portal Partners. WASD or arrow keys move, E interacts, Enter marks Ready while waiting, and Escape opens the menu."></div><header class="game-top"><div class="game-title"><h1>Portal Partners</h1></div><div class="game-top-actions"><span class="game-clock" id="live-clock"></span><button class="game-button" data-live="help">Help · H</button><button class="game-button" data-live="menu">Menu · Esc</button></div></header><section class="game-goal"><span class="game-eyebrow">ONLINE · TWO PLAYERS</span><p id="live-goal"></p><p id="live-team"></p></section><footer class="game-toolbar"><p class="game-feedback" id="live-feedback" role="status" aria-live="polite"></p><p id="live-prompt"></p><div class="game-control-row"><span>WASD / arrows · Move</span><button class="game-button" data-live="interact">E · Interact</button><button class="game-button is-primary live-ready" data-live="ready" aria-keyshortcuts="Enter">Enter · Ready up</button></div><small id="live-status" role="status"></small></footer><section class="game-cover live-intro" hidden><div class="game-menu"><p class="game-eyebrow">PORTAL PARTNERS</p><h2>Hold, cross, collect, meet.</h2><ol><li>One teammate holds the gold pressure plate so the bridge stays open.</li><li>The other crosses, pulls the lever, and latches the bridge open.</li><li>Both collect a crystal, then meet at the exit.</li></ol><p><strong>Controls:</strong> WASD or arrow keys move. E interacts. After this guide, Enter readies you. Esc opens the menu.</p><button class="game-button is-primary" data-live="intro-close">Got it — Enter waiting room</button></div></section><section class="game-cover live-result" hidden><div class="game-menu"><p class="game-eyebrow">ROUND ENDED</p><h2 id="live-result-title">Round complete.</h2><p id="live-result-copy"></p><div class="game-menu-actions"><button class="game-button is-primary" data-live="replay">Play again</button><button class="game-button" data-live="result-close">Dismiss</button><button class="game-button" data-live="leave">Return to lobby</button></div></section><section class="game-cover live-menu" hidden><div class="game-menu"><h2 id="live-menu-title">Take a moment.</h2><p id="live-menu-copy">Use Tab to choose an action and Enter to select it; Escape resumes play.</p><button class="game-button is-primary" data-live="resume">Keep playing</button><button class="game-button" data-live="leave">Return to lobby</button></div></section></div>';
 // In-game messages, such as a rejected action, stay inside the game window and fade out.
 const gameNotice = timedMessage(dialog.querySelector("#live-feedback"), 4000);
 function report(text) {
@@ -830,6 +823,9 @@ function frame(now) {
   ready.disabled = connection.state !== "connected" || busy;
   ready.textContent =
     readyLabel(me, !!round) === "Ready" ? "Enter · Ready up" : readyLabel(me, !!round);
+  dialog.querySelector("[data-live=intro-close]").textContent = round
+    ? "Got it — Back to game"
+    : "Got it — Enter waiting room";
   $("#live-clock").textContent = round
     ? Math.ceil(Math.max(0, view.limit - view.elapsed)) + "s"
     : "Waiting";

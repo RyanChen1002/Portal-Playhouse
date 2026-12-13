@@ -1,8 +1,8 @@
 # Portal Playhouse — Initial Component Contract
 
-**Version:** 0.15
+**Version:** 0.16
 
-**Date:** 11/28/2026
+**Date:** 12/11/2026
 
 **Project option:** A — Contract-first build with midpoint swap
 
@@ -10,6 +10,7 @@
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.16 | 12/11/2026 | Profile changes reach the live world: every admission, including a takeover or a return within the grace, uses the player's current display name and avatar, and if either changed, the others in the player's location receive `player.joined` with the updated player, and the board gets `room.updated` when the player is in a game room. When `updateMe` succeeds while the world connection is connected, the shared client reconnects that connection to apply the change, without other players seeing a disconnect (§5 table and client notes). |
 | 0.15 | 11/28/2026 | Playhouse Cafe, Room Rescue and Tiny Train Team server side, built to the [five-game design](specs/five-game-design.md) v0.4: `playhouse-cafe`, `room-rescue` and `tiny-train-team` join the game types, and `player.corrected.reason` gains `sofaCarry` (§3, §5); room IDs `cafe`, `rescue` and `train`, with each game's targets and state pointed to its design (§5); all five games require exactly two players and keep running and cancel on expiry (§6); the intro and §9 no longer list an open game interface. |
 | 0.14 | 11/27/2026 | Shared rules from the [five-game design](specs/five-game-design.md#shared-rules) v0.3: every `game.state` gains `winHeldAt` (§5). No round is won while a player is disconnected; the win is held until both are back (§6, disconnects). A Power-Up Workshop wrong cable is an accepted mistake, and its state gains `feedback` (§5). **These contract changes need Ryan's approval in the pull request.** |
 | 0.13 | 11/24/2026 | Power-Up Workshop ([design](specs/2026-11-24-power-up-workshop-design.md) §4–§6): `power-up-workshop` joins the game types and `Result.cancelReason` gains `error` (§3); the Power-Up Workshop state and targets are added by pointing to the design (§5); §7 notes that `error` cancels are saved and never a win; §6 and the intro name Power-Up Workshop as defined and Playhouse Cafe, Room Rescue and Tiny Train Team as still open. **These contract changes need Ryan's approval in the pull request.** |
@@ -121,7 +122,7 @@ WebSocket to the World Durable Object ([runtime design](specs/2026-11-17-runtime
 | Client -> backend | `world.leave {}` | Frees the slot immediately, with no grace |
 | Backend -> client | `world.snapshot {self, room, board, lastFinished}` | After auth and after every reconnect. `self` is `{playerId, roomId, position, rotation}`; `room` is a room snapshot (below); `board` is `RoomSummary[]`; `lastFinished` is the player's latest `game.finished` payload or null |
 | Backend -> client | `room.snapshot {roomId, summary, players, session, revision}` | A room snapshot: `summary` is the `RoomSummary` (null for the lobby), `players` the presences, `session` the running round's state with its `sessionId` and `gameType` (or null). Also the `request.accepted` payload of `room.join` and `room.leave` |
-| Backend -> location | `player.joined`, `player.left {playerId, reason, revision}` (`reason`: `moved`, `left`, `disconnected`, or `idle`), `player.updated {playerId, position, rotation, sequence, revision}`, `player.connection {playerId, connected}` | Same location only |
+| Backend -> location | `player.joined {player, revision}` (also resent for a player already present when their display name or avatar changes; clients replace that player's entry), `player.left {playerId, reason, revision}` (`reason`: `moved`, `left`, `disconnected`, or `idle`), `player.updated {playerId, position, rotation, sequence, revision}`, `player.connection {playerId, connected}` | Same location only |
 | Backend -> location | `player.ready {playerId, ready, revision}` | Readiness changes in a waiting room |
 | Backend -> client | `player.corrected {sequence, position, rotation, reason}` | `reason`: `rejected` (a move was refused) or a game-declared reason (Portal Partners: `bridgeClosed`, sent back off a closing bridge; Room Rescue: `sofaCarry`, the follower moved to the leader's offset during a sofa carry). Not an error and does not close the connection |
 | Backend -> all admitted | `room.updated {room}` | Board: availability, participants, score, and timing without spectator access |
@@ -146,6 +147,7 @@ Every game's `state` also has `startedAt`, `durationSeconds`, `serverTime` and `
 
 - **Missed outcomes.** When a round ends while a player is away, its outcome reaches that player on reconnect only as `world.snapshot.lastFinished`; no `game.finished` event is sent. Show it if its `sessionId` differs from the last outcome shown.
 - **Late failures.** A `game.finished` with `persistenceStatus: "failed"` can arrive later for an older `sessionId`, even during a new round. Compare `sessionId` before updating the screen. `result.saved` confirms a save.
+- **Profile changes.** The runtime reads the player's display name and avatar on every admission, including a takeover by a new connection and a return within the grace. When either differs from the one the world holds, the world keeps the new one, the others in the player's location receive `player.joined` with the updated player, and, if the player is in a game room, every admitted client receives `room.updated`. Nothing is sent when they are unchanged. When `updateMe` succeeds while the world connection is `connected`, the shared client reconnects that connection on a new socket, which takes over its own slot, room, position and running round and applies the change; the old socket is then closed. The connection reports `reconnecting` and then `connected`, and delivers a fresh `world.snapshot`. The connection object and its subscriptions stay the same, and the other players see no disconnect. A failed `updateMe` does not reconnect, and a connection that is not `connected` picks up the change on its next reconnect. Clients redraw a player whose `avatarId` or `displayName` changed.
 - **`player.left` reasons.** `moved` (went to another location), `left` (`world.leave`), `disconnected` (the grace period ran out), `idle` (closed after 10 minutes idle).
 - **Close codes.** The shared client handles these and reports why a connection ended as `WorldConnection.closeReason` (`idle`, `replaced`, `left`, `unauthorized`, `invalid`, `worldFull`, `unavailable`, `lost`), set before the `closed` state is reported:
 

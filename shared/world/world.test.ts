@@ -363,6 +363,53 @@ describe('World', () => {
     expect(tw.messagesFor(conn(2))).toEqual([]);
   });
 
+  it('takeover with a changed avatar updates the player for the location', () => {
+    const tw = setup(2);
+    expect(tw.world.admit('c1b', { ...card(1), avatarId: 'avatar-07' }).error).toBeNull();
+
+    const seen = tw.messagesFor(conn(2));
+    const joined = only(seen, 'player.joined');
+    expect(joined).toHaveLength(1);
+    expect(joined[0]!.payload.player).toMatchObject({ id: 'p1', displayName: 'Player 1', avatarId: 'avatar-07', connected: true });
+    // The lobby is not on the board, so nothing else is sent.
+    expect(seen).toHaveLength(1);
+
+    const [snap, ...rest] = tw.messagesFor('c1b');
+    expect(rest).toEqual([]);
+    if (snap?.type !== 'world.snapshot') throw new Error('expected world.snapshot');
+    expect(snap.payload.room.players.find((p) => p.id === 'p1')?.avatarId).toBe('avatar-07');
+    expect(snap.payload.room.revision).toBe(joined[0]!.payload.revision);
+    // A replacement, not a second player.
+    expect(tw.world.slotsUsed()).toBe(2);
+    expect(snap.payload.room.players.map((p) => p.id).sort()).toEqual(['p1', 'p2']);
+  });
+
+  it('takeover in a game room with a changed name updates the board after the snapshot', () => {
+    const tw = setup(3, [1]);
+    const renamed = { ...card(1), displayName: 'Renamed' };
+    expect(tw.world.admit('c1b', renamed).error).toBeNull();
+
+    const mine = tw.messagesFor('c1b');
+    expect(mine.map((m) => m.type)).toEqual(['world.snapshot', 'room.updated']);
+    for (const n of [2, 3]) {
+      const seen = tw.messagesFor(conn(n));
+      expect(only(seen, 'player.joined')).toEqual([]); // not in the portal room
+      expect(boards(seen).map((r) => r.players)).toEqual([[renamed]]);
+    }
+  });
+
+  it('return within the grace with a changed avatar updates the player for the location', () => {
+    const tw = setup(2);
+    tw.world.connectionLost(conn(1));
+    tw.advanceBy(1000);
+    tw.clear();
+
+    expect(tw.world.admit('c1b', { ...card(1), avatarId: 'avatar-07' }).error).toBeNull();
+    const seen = tw.messagesFor(conn(2));
+    expect(only(seen, 'player.connection').map((m) => m.payload)).toMatchObject([{ playerId: 'p1', connected: true }]);
+    expect(only(seen, 'player.joined').map((m) => m.payload.player.avatarId)).toEqual(['avatar-07']);
+  });
+
   it('ignores unknown connections and reports timer need', () => {
     const tw = makeWorld();
     expect(tw.world.needsTimer()).toBe(false);
