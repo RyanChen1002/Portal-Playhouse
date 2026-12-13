@@ -70,7 +70,7 @@ window.addEventListener('playhouse-online-state',event=>{
  if(reset&&snapshot.self.roomId==='lobby'&&snapshot.self.position){hero.position.set(snapshot.self.position.x,0,snapshot.self.position.z);hero.rotation.y=snapshot.self.rotation;}
  const others=snapshot.self.roomId==='lobby'?snapshot.room.players.filter(p=>p.id!==snapshot.self.playerId&&p.position):[];
  for(const [id,peer]of livePeers)if(!others.some(p=>p.id===id)){scene.remove(peer.mesh);peer.mesh.traverse(o=>o.geometry?.dispose());livePeers.delete(id);}
- for(const p of others){let peer=livePeers.get(p.id);if(!peer){const mesh=character(Number(p.avatarId.slice(-2))-1);mesh.position.set(p.position.x,0,p.position.z);scene.add(mesh);peer={mesh};livePeers.set(p.id,peer);}peer.target=p.position;peer.rotation=p.rotation;}
+ for(const p of others){let peer=livePeers.get(p.id);if(peer&&peer.avatarId!==p.avatarId){const old=peer.mesh;scene.remove(old);old.traverse(o=>o.geometry?.dispose());const mesh=character(Number(p.avatarId.slice(-2))-1);mesh.position.copy(old.position);mesh.rotation.copy(old.rotation);scene.add(mesh);peer.mesh=mesh;peer.avatarId=p.avatarId;}if(!peer){const mesh=character(Number(p.avatarId.slice(-2))-1);mesh.position.set(p.position.x,0,p.position.z);scene.add(mesh);peer={mesh,avatarId:p.avatarId};livePeers.set(p.id,peer);}peer.target=p.position;peer.rotation=p.rotation;}
  const tag=document.querySelector('.demo-tag');
  const count=document.querySelector('.world-top .pill:last-child');
  const status='Online play · '+state;

@@ -442,6 +442,57 @@ export function describeWorldContract(label: string, factory: WorldContractFacto
     );
 
     it(
+      'a saved avatar change reaches other players without a visible disconnect',
+      async () => {
+        const { client, conn: a } = await connect();
+        const { conn: b } = await connect();
+        const seenByB = record(b);
+        const avatarOf = (c: WorldConnection, id: string) => c.snapshot().room.players.find((p) => p.id === id)?.avatarId;
+        await waitFor(() => avatarOf(b, a.playerId) !== undefined, 'b to see a');
+        const next = avatarOf(b, a.playerId) === 'avatar-07' ? 'avatar-08' : 'avatar-07';
+        const countBefore = b.snapshot().room.players.length;
+        const states: string[] = [];
+        a.onConnectionState((s) => states.push(s));
+
+        expectOk(await client.updateMe({ avatarId: next }));
+
+        await waitFor(() => avatarOf(b, a.playerId) === next, 'b to see a’s new avatar');
+        await waitFor(() => a.state === 'connected' && avatarOf(a, a.playerId) === next, 'a to reconnect with its new avatar');
+        expect(states).toContain('reconnecting');
+        expect(a.closeReason).toBeNull();
+        // The same connection object carries on.
+        expect(expectOk(await client.connectWorld())).toBe(a);
+        // A replacement, not a second player, and nobody saw a disconnect.
+        expect(b.snapshot().room.players.length).toBe(countBefore);
+        expect(b.snapshot().room.players.filter((p) => p.id === a.playerId)).toHaveLength(1);
+        expect(
+          seenByB.some(
+            (e) => e.type === 'player.connection' && (e.payload as { playerId: string }).playerId === a.playerId,
+          ),
+        ).toBe(false);
+      },
+      TEST_TIMEOUT_MS,
+    );
+
+    it(
+      'a rejected profile update does not reconnect',
+      async () => {
+        const { client, conn: a } = await connect();
+        const { conn: b } = await connect();
+        await waitFor(() => a.snapshot().room.players.some((p) => p.id === b.playerId), 'a to see b');
+        const taken = a.snapshot().room.players.find((p) => p.id === b.playerId)!.displayName;
+        const states: string[] = [];
+        a.onConnectionState((s) => states.push(s));
+
+        expectError(await client.updateMe({ displayName: taken }), 'DISPLAY_NAME_TAKEN');
+        await sleep(500);
+        expect(states).toEqual([]);
+        expect(a.state).toBe('connected');
+      },
+      TEST_TIMEOUT_MS,
+    );
+
+    it(
       'interact with no round is NOT_IN_GAME',
       async () => {
         const { conn } = await connect();

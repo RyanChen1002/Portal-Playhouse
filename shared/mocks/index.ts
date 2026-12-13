@@ -23,7 +23,7 @@ import type {
   SessionState,
   WorldConnection,
 } from '../contracts/index';
-import { openWorldConnection, validateResultsQuery } from '../client/world';
+import { openWorldConnection, validateResultsQuery, type ClientWorldConnection } from '../client/world';
 import { World } from '../world/index';
 import { openMockSocket, resultsFor, type MockResult } from './world';
 
@@ -109,7 +109,7 @@ export function createMockPortalClient(options: { store?: MockStore } = {}): Por
 
   const currentAccount = () => (currentId === null ? undefined : store.accountsById.get(currentId));
 
-  let world: WorldConnection | null = null;
+  let world: ClientWorldConnection | null = null;
   let connecting: Promise<Result<WorldConnection>> | null = null;
 
   async function connect(): Promise<Result<WorldConnection>> {
@@ -245,6 +245,8 @@ export function createMockPortalClient(options: { store?: MockStore } = {}): Por
 
       if (nextName !== undefined) account.profile.displayName = nextName;
       if (nextAvatar !== undefined) account.profile.avatarId = nextAvatar;
+      // Reconnect the open world connection so the world applies the change (contract §5).
+      if (world?.state === 'connected') world.rejoin();
       return ok(profileOf(store, account.profile));
     },
 
